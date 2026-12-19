@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音效与配音 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>音效与配音</h1>
+<div class="sub">配音方案 · 角色音色 · 台词清单 · BGM · 音效</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html">玩法与操控</a><a href="02_screens.html">界面与画面</a><a href="03_heroes.html">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html" class="on">音效与配音</a><a href="07_tech_plan.html">技术与排期</a><a href="08_ui_redesign.html">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class='n'>01</span>配音总体方案</h2>
+<p class='lead'><b>让每个英雄一开口就有辨识度。</b>剧情用完整语音推进，战斗中用短促的语音反馈玩家的每一次操作（选中、路线、技能），敌方不配全句，用现有怪物音效加少量吼叫。</p>
+<h3>配音分级</h3>
+<table>
+<tr><th>级别</th><th>角色</th><th>范围</th></tr>
+<tr><td>主配</td><td>旁白、让娜、兰斯洛、艾拉、查理王储</td><td>全部剧情台词 + 完整战斗语音</td></tr>
+<tr><td>次配</td><td>皮埃尔、玛格丽特、吉尔、贝特朗、伊莎贝尔、阿兰、克洛德、奥黛特、菲利普</td><td>加入关卡的登场台词 + 精简战斗语音（每类 1 到 2 条）</td></tr>
+<tr><td>特效声</td><td>哥布林、萨满、牛头人、骷髅等敌方</td><td>复用现有 GnomeSound、ShamanSound、SkeletonSound 等音效，不配人声</td></tr>
+<tr><td>Boss</td><td>王室亲卫队长（第 10 关）</td><td>3 条开战、狂暴、阵亡台词</td></tr>
+</table>
+<h3>制作路径</h3>
+<div class='flow'>
+<div class='st'><b>① 台词定稿</b>审核通过后冻结文本</div>
+<div class='st'><b>② 临时配音</b>用合成语音占位，保证开发期可试听</div>
+<div class='st'><b>③ 真人录制</b>主配先录，次配后录</div>
+<div class='st'><b>④ 替换与混音</b>文件名不变，直接覆盖</div>
+</div>
+<div class='note'><b>规格：</b>单声道 OGG，44.1kHz，响度统一到 -16 LUFS；文件名 <code>vo_{角色}_{关}_{序号}.ogg</code>（战斗语音为 <code>bv_{角色}_{类型}_{序号}.ogg</code>）。语言先做中文普通话，字幕同步，目录结构预留英文与法文。</div>
+<h3>战斗语音类型与触发规则</h3>
+<table>
+<tr><th>类型</th><th>触发</th><th>优先级</th></tr>
+<tr><td>选中</td><td>点击英雄头像</td><td>低</td></tr>
+<tr><td>路线确认</td><td>画完路线松手</td><td>低</td></tr>
+<tr><td>技能 1 / 2</td><td>主动技释放瞬间</td><td>中</td></tr>
+<tr><td>终极技</td><td>终极技释放，伴随镜头推近</td><td>最高</td></tr>
+<tr><td>重伤</td><td>生命首次低于 30%</td><td>中</td></tr>
+<tr><td>击杀英雄</td><td>击杀敌方英雄</td><td>中</td></tr>
+<tr><td>阵亡</td><td>英雄阵亡</td><td>高</td></tr>
+</table>
+<ul>
+<li>同一时刻最多播放 1 条英雄语音，高优先级可打断低优先级。</li>
+<li>同一英雄同类语音间隔不少于 6 秒，同一条台词连续出现不超过 2 次，避免烦躁。</li>
+<li>战术暂停期间语音静音，恢复后不补播。</li>
+</ul>
+
+<h2><span class='n'>02</span>角色音色表</h2>
+<p>以下为对配音演员的声音设定，用于选角和合成语音调参，不指定具体人选。</p>
+<table>
+<tr><th>角色</th><th>声音设定</th><th>情绪范围</th><th>级别</th></tr>
+<tr><td>旁白</td><td>中年男声，低沉从容，像讲述古老传说的吟游者；终章旁白放慢语速，带轻微气声</td><td>平静、悲壮、追忆</td><td>主配</td></tr>
+<tr><td>让娜</td><td>年轻女声，清亮但不尖，朴实、不做作；越到后期越温柔平稳</td><td>坚定、迷茫、释然</td><td>主配</td></tr>
+<tr><td>兰斯洛</td><td>成熟男声，沉稳寡言，语速慢，咬字用力</td><td>克制、忠诚、怒意</td><td>主配</td></tr>
+<tr><td>艾拉</td><td>温柔女声，偏柔软，情绪激动时音量陡升</td><td>悲悯、心疼、愤怒</td><td>主配</td></tr>
+<tr><td>查理王储</td><td>青年男声，音色偏薄，语气温和却带猜忌，台词结尾轻微上扬</td><td>虚伪、冷淡、畏惧</td><td>主配</td></tr>
+<tr><td>皮埃尔</td><td>粗粝中年男声，话少，每句都像锤子落下</td><td>憨直、坚韧</td><td>次配</td></tr>
+<tr><td>玛格丽特</td><td>清冷女声，语速偏快，尾音干脆</td><td>孤傲、冷笑</td><td>次配</td></tr>
+<tr><td>吉尔</td><td>沙哑男声，嗓门大，爱笑</td><td>暴烈、不羁</td><td>次配</td></tr>
+<tr><td>贝特朗</td><td>低声男声，近乎耳语，几乎不带情绪起伏</td><td>冷静、压抑的怒气</td><td>次配</td></tr>
+<tr><td>伊莎贝尔</td><td>优雅女声，咬字清晰，语气柔和有教养</td><td>温柔、坚定</td><td>次配</td></tr>
+<tr><td>阿兰</td><td>轻快青年男声，带笑意，嬉笑中偶尔收紧</td><td>戏谑、警觉</td><td>次配</td></tr>
+<tr><td>克洛德</td><td>斯文青年男声，语速稍快，说话带书卷气</td><td>理性、热忱</td><td>次配</td></tr>
+<tr><td>奥黛特</td><td>压低的女声，带轻微气声，冷笑时有金属感</td><td>绝望、讥讽、愤怒</td><td>次配</td></tr>
+<tr><td>菲利普</td><td>苍老有力的男声，中气足，像在军营里喊惯了号令</td><td>威严、从容</td><td>次配</td></tr>
+</table>
+<h2><span class='n'>03</span>战斗语音与剧情台词清单</h2>
+<h3>战斗语音（主配角色完整版，次配每类取第一条）</h3>
+<table>
+<tr><th>角色</th><th>选中</th><th>路线确认</th><th>技能</th><th>终极技</th><th>重伤</th><th>阵亡</th></tr>
+<tr><td>让娜</td><td>我在。</td><td>前进！</td><td>烈焰，听我号令！</td><td>以星火之名，焚尽黑暗！</td><td>还不能倒下……</td><td>火，不会熄灭……</td></tr>
+<tr><td>兰斯洛</td><td>听候吩咐。</td><td>随我来。</td><td>盾在此处！</td><td>大地，震怒吧！</td><td>退后，我来挡！</td><td>护好……她……</td></tr>
+<tr><td>艾拉</td><td>需要治疗吗？</td><td>我跟着你们。</td><td>愿你平安。</td><td>寒冰，封住他们！</td><td>别管我，先救别人。</td><td>对不起，让娜……</td></tr>
+<tr><td>皮埃尔</td><td>嗯。</td><td>走。</td><td>铁，不会弯。</td><td>看好了，这是锻出来的！</td><td>还撑得住。</td><td>锤子……放下了……</td></tr>
+<tr><td>玛格丽特</td><td>说。</td><td>跟上风。</td><td>风起。</td><td>让风暴带走一切。</td><td>有点意思。</td><td>风……停了……</td></tr>
+<tr><td>吉尔</td><td>打谁？</td><td>痛快！</td><td>烧起来！</td><td>都给我趴下！</td><td>就这点本事？</td><td>值了。</td></tr>
+<tr><td>贝特朗</td><td>在。</td><td>知道了。</td><td>看准了。</td><td>箭雨，落。</td><td>被盯上了。</td><td>林子……还在吗……</td></tr>
+<tr><td>伊莎贝尔</td><td>我在这里。</td><td>请走在前面。</td><td>愿水洗去伤痛。</td><td>请，重新站起来。</td><td>我还能治疗。</td><td>请替我……守好他们……</td></tr>
+<tr><td>阿兰</td><td>来啦。</td><td>走个捷径。</td><td>嘘——</td><td>追得上我吗？</td><td>哎呀，被看见了。</td><td>这首歌……没唱完……</td></tr>
+<tr><td>克洛德</td><td>请讲。</td><td>我算过了。</td><td>实验开始。</td><td>大地，听从知识！</td><td>数据不太乐观……</td><td>还有很多……没读完……</td></tr>
+<tr><td>奥黛特</td><td>……</td><td>烧吧。</td><td>暗焰。</td><td>让谎言化为灰烬。</td><td>痛，才清醒。</td><td>终于……安静了……</td></tr>
+<tr><td>菲利普</td><td>请指示。</td><td>全军，前进！</td><td>稳住阵脚！</td><td>全军出击，随我冲锋！</td><td>老骨头还硬着。</td><td>法兰西……拜托了……</td></tr>
+</table>
+<div class='note'><b>说明：</b>战斗语音为首版草稿，每类 1 条，开发时每类扩到 2 到 3 条轮播。语气和措辞允许录音阶段根据配音演员的理解微调，但含义不变。</div>
+
+<h3>剧情配音清单（按关卡）</h3>
+<p>台词原文见「关卡与剧情」页，此处给出配音时每句的情绪标注与预估时长，用于排期和成本估算。</p>
+<table>
+<tr><th>关</th><th>台词数</th><th>说话人</th><th>情绪重点</th><th>预估时长</th></tr>
+<tr><td>序章</td><td>2</td><td>旁白、让娜</td><td>旁白悲壮，让娜朴素坚定</td><td>35 秒</td></tr>
+<tr><td>1</td><td>3</td><td>旁白、让娜</td><td>怀旧中带不安</td><td>28 秒</td></tr>
+<tr><td>2</td><td>4</td><td>旁白、兰斯洛、艾拉、让娜</td><td>从孤独到被接纳</td><td>38 秒</td></tr>
+<tr><td>3</td><td>4</td><td>旁白、让娜、兰斯洛、皮埃尔</td><td>皮埃尔一句话收尾，要有分量</td><td>26 秒</td></tr>
+<tr><td>4</td><td>3</td><td>旁白、让娜、玛格丽特</td><td>隐忍，玛格丽特冷峻</td><td>22 秒</td></tr>
+<tr><td>5</td><td>3</td><td>旁白、让娜、吉尔</td><td>疲惫中的觉悟，吉尔带笑</td><td>26 秒</td></tr>
+<tr><td>6</td><td>4</td><td>旁白、查理、让娜、贝特朗</td><td>查理笑里藏刀</td><td>34 秒</td></tr>
+<tr><td>7</td><td>4</td><td>旁白、让娜、兰斯洛、伊莎贝尔</td><td>被孤立仍不动摇</td><td>30 秒</td></tr>
+<tr><td>8</td><td>4</td><td>旁白、查理、让娜、阿兰</td><td>失望与质问</td><td>30 秒</td></tr>
+<tr><td>9</td><td>4</td><td>旁白、让娜、兰斯洛、克洛德</td><td>高昂，会战前的誓师</td><td>28 秒</td></tr>
+<tr><td>10</td><td>8</td><td>旁白、查理、艾拉、让娜、奥黛特</td><td>悲、怒、释然，终章旁白最重</td><td>85 秒</td></tr>
+<tr><td><b>合计</b></td><td><b>43</b></td><td></td><td></td><td><b>约 6.8 分钟</b></td></tr>
+</table>
+<div class='note'><b>成本提示：</b>剧情主配共约 43 句、不到 7 分钟，规模很小，真人录制可以一次完成；战斗语音按 12 名英雄 × 7 类 × 3 条估算约 250 条短句，是主要工作量。</div>
+<h2><span class='n'>04</span>BGM 映射</h2>
+<p>现有音乐素材只有 3 首（<code>music1.mp3</code>、<code>music2.mp3</code>、<code>death1.mp3</code>），而场景需要 7 种风格，因此分为「首发复用」和「后续补充」两档。</p>
+<table>
+<tr><th>场景</th><th>风格要求</th><th>首发方案</th><th>状态</th></tr>
+<tr><td>标题画面</td><td>舒缓中世纪管弦乐，渐入</td><td>music1.mp3</td><td>复用</td></tr>
+<tr><td>战役地图 / 英雄殿堂</td><td>温暖风琴或鲁特琴</td><td>music1.mp3（降低音量，低通滤波）</td><td>复用</td></tr>
+<tr><td>编队界面</td><td>低沉鼓点铺垫，期待感</td><td>music1.mp3 变速播放</td><td>临时</td></tr>
+<tr><td>战斗（攻城 / 防守 / 对攻）</td><td>激昂战鼓加管弦</td><td>music2.mp3</td><td>复用</td></tr>
+<tr><td>战斗（突袭）</td><td>紧张低频，节奏收敛</td><td>music2.mp3 低通加慢速</td><td>临时，建议补</td></tr>
+<tr><td>Boss 战（第 10 关）</td><td>厚重合唱加战鼓</td><td>music2.mp3 叠加合唱层</td><td>缺，建议补</td></tr>
+<tr><td>剧情演出</td><td>悲壮弦乐</td><td>music1.mp3 压低</td><td>临时</td></tr>
+<tr><td>失败结算</td><td>短促哀乐</td><td>death1.mp3</td><td>复用</td></tr>
+<tr><td>终章</td><td>寂静，仅人声吟唱</td><td>无现成素材</td><td>缺，必须补</td></tr>
+</table>
+<div class='note'><b>已确认：</b>至少补 3 首原创曲目：突袭潜行曲、Boss 战曲、终章吟游诗人独唱，其中终章独唱为必补项。开发期先用上表的临时方案占位，曲目到位后按文件名直接替换。</div>
+<h3>切换规则</h3>
+<ul>
+<li>进入战斗：战斗曲淡入 1.5 秒；战术暂停时音乐降到 40%，不停止。</li>
+<li>终极技释放：音乐瞬间压低到 30%，持续 1.2 秒后恢复，让技能声和语音更清楚。</li>
+<li>Boss 阶段开始：当前曲目 1 秒内淡出，Boss 曲淡入。</li>
+<li>胜利：战斗曲淡出，播放 3 秒胜利号角后进入结算静音。</li>
+</ul>
+
+<h2><span class='n'>05</span>音效映射与混音</h2>
+<h3>现有音效与用途</h3>
+<table>
+<tr><th>用途</th><th>文件</th><th>备注</th></tr>
+<tr><td>近战攻击</td><td>Sword AttackA / B / C.wav</td><td>三条随机轮播，音调随机 ±5%</td></tr>
+<tr><td>单位死亡</td><td>deathSound1.wav</td><td>英雄阵亡另叠加低沉余音</td></tr>
+<tr><td>治疗</td><td>healSound.wav</td><td>疗伤、群体治疗、圣水洗礼共用，音调区分</td></tr>
+<tr><td>魔法（火焰 / 空气）</td><td>MagicSoundA.mp3、MagicSoundB.wav</td><td>按学派选用并调音色</td></tr>
+<tr><td>魔法（大地 / 水）</td><td>MagicSoundC.wav</td><td>降调为大地，升调加混响为水</td></tr>
+<tr><td>哥布林</td><td>GnomeAttackA / B、GnomeSoundA / B.wav</td><td>攻击与登场、受击</td></tr>
+<tr><td>萨满</td><td>ShamanSoundA / B / C.wav</td><td>施法、吟唱、倒下</td></tr>
+<tr><td>骷髅</td><td>SkeletonSoundA / B.wav</td><td>行走与攻击</td></tr>
+<tr><td>行军</td><td>Dirt Run.wav</td><td>部队沿路线移动时循环，音量随队伍规模变化</td></tr>
+</table>
+<h3>需要补充的音效</h3>
+<table>
+<tr><th>类别</th><th>项目</th><th>优先级</th></tr>
+<tr><td>界面</td><td>按钮点击、技能环展开、路线绘制滑动、战术暂停、胜负号角</td><td>高</td></tr>
+<tr><td>战斗</td><td>弓箭射出与命中、长枪刺击、盾牌格挡、箭塔射击、城门撞击与崩塌</td><td>高</td></tr>
+<tr><td>技能</td><td>预警圈提示音、怒气满提示、终极技起手音、护盾生成与破碎</td><td>高</td></tr>
+<tr><td>环境</td><td>河流、风、营火、乌鸦、战场远处鼓号</td><td>中</td></tr>
+<tr><td>敌方</td><td>牛头人吼叫与冲撞、猪骑冲锋、海盗鱼与巨魔音效</td><td>中</td></tr>
+</table>
+<h3>混音规则</h3>
+<table>
+<tr><th>总线</th><th>默认音量</th><th>说明</th></tr>
+<tr><td>语音（英雄 / 旁白）</td><td>0 dB</td><td>基准，最高优先级</td></tr>
+<tr><td>终极技与预警音</td><td>-2 dB</td><td>关键信息，压低 BGM 以保证可闻</td></tr>
+<tr><td>战斗音效</td><td>-6 dB</td><td>同一时刻最多 16 路，超出按距离和优先级丢弃</td></tr>
+<tr><td>环境音</td><td>-14 dB</td><td>仅在镜头范围内触发</td></tr>
+<tr><td>BGM</td><td>-12 dB</td><td>剧情演出时降到 -18 dB，设置中可调</td></tr>
+</table>
+<div class='note'><b>空间感：</b>战斗音效按距镜头中心的距离衰减并左右声像偏移，终极技和预警音不衰减。设置页提供语音、音效、音乐三个独立音量滑块和一个「字幕」开关。</div>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 音效与配音</div>
+</div>
+</body>
+</html>

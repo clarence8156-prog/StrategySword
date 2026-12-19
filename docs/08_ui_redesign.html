@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界面重设计 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>界面重设计</h1>
+<div class="sub">主界面 · 战场界面 · 英雄殿堂 · 设计原则与素材对应</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html">玩法与操控</a><a href="02_screens.html">界面与画面</a><a href="03_heroes.html">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html">音效与配音</a><a href="07_tech_plan.html">技术与排期</a><a href="08_ui_redesign.html" class="on">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class='n'>01</span>旧界面的问题与设计原则</h2>
+<table>
+<tr><th>旧界面问题</th><th>新设计对策</th></tr>
+<tr><td>主菜单四个按钮同样大小，竖排居中，看不出哪个是主操作</td><td><b>一个主按钮</b>「继续战役」最大最醒目，其余为次级入口，进游戏一次点击即可开战</td></tr>
+<tr><td>标题画面只有文字和按钮，没有让娜与燃烧城堡的故事感</td><td>全屏插画做背景，标题、按钮、进度卡分区摆放，视线从标题到主按钮自然下移</td></tr>
+<tr><td>不知道上次玩到哪、下一关是什么</td><td>右侧「战役进度卡」直接显示下一关的名称、任务类型、建议战力和上次评级</td></tr>
+<tr><td>战场信息分散，英雄状态与技能在不同位置</td><td>战场底部合并为「英雄指挥栏」：头像、血条、怒气、三个技能环在同一条带内</td></tr>
+<tr><td>英雄殿堂信息堆叠，看不出怎么变强</td><td>三栏布局：左选人、中看立绘与属性、右看技能与升级，一屏完成</td></tr>
+</table>
+<div class='lead'><b>三条原则：</b>① 每个界面只有一个主操作；② 常用操作都在拇指和鼠标易达区域；③ 全部用现有 UI 素材（Banner、Ribbon、Paper、Button、Bars、Icons）拼装，不新增美术。</div>
+
+<h2><span class='n'>02</span>主界面</h2>
+<p>背景使用现有的 <code>ui/start.png</code>（2732×1534 插画），在其上叠加三块内容：左上标题、左侧主菜单、右侧战役进度卡。</p>
+<div class='mock' style='height:460px;background:#2a1a10 url(assets/ui/start.png) center/cover'>
+<div style='position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,5,.78) 0,rgba(20,10,5,.25) 55%,rgba(20,10,5,.1) 100%)'></div>
+<div style='position:absolute;left:36px;top:26px'><div style='color:#ffd98a;font-size:40px;letter-spacing:8px;text-shadow:0 0 24px #e8602c'>火焰之诗</div><div style='color:#e4d8c0;letter-spacing:6px;font-size:14px;margin-top:2px'>王 国 崛 起</div></div>
+<div style='position:absolute;left:36px;top:120px;width:250px;display:flex;flex-direction:column;gap:6px'>
+<div style='background:url(assets/ui/Buttons/BigRedButton_Regular.png) center/100% 100% no-repeat;height:74px;color:#fff;text-align:center;line-height:68px;font-size:22px;font-weight:bold'>继续战役</div>
+<div style='background:url(assets/ui/Buttons/BigBlueButton_Regular.png) center/100% 100% no-repeat;height:54px;color:#fff;text-align:center;line-height:50px'>战役地图</div>
+<div style='background:url(assets/ui/Buttons/BigBlueButton_Regular.png) center/100% 100% no-repeat;height:54px;color:#fff;text-align:center;line-height:50px'>英雄殿堂</div>
+<div style='background:url(assets/ui/Buttons/BigBlueButton_Regular.png) center/100% 100% no-repeat;height:54px;color:#fff;text-align:center;line-height:50px'>设置</div>
+</div>
+<div style='position:absolute;right:30px;top:60px;width:300px;height:290px;background:url(assets/ui/Papers/SpecialPaper.png) center/100% 100% no-repeat;padding:34px 36px;color:#3b2d20;font-size:13px;line-height:1.7'>
+<div style='font-weight:bold;font-size:15px'>下一关 · 第 4 关</div>
+<div style='font-size:18px;font-weight:bold;color:#8a3a1a'>渡河征战</div>
+<div>🛡️ 防守战 · 坚守 4 分钟</div><div>建议战力 1100</div><div>已解锁英雄 4 / 12</div>
+<div style='margin-top:6px'><img src='assets/avatar/human/Avatars_01.png' width='38' alt=''> <img src='assets/avatar/human/Avatars_02.png' width='38' alt=''> <img src='assets/avatar/human/Avatars_03.png' width='38' alt=''> <img src='assets/avatar/human/Avatars_04.png' width='38' alt=''></div>
+</div>
+<div style='position:absolute;right:30px;bottom:20px;display:flex;gap:10px'>
+<div style='width:44px;height:44px;background:url(assets/ui/Buttons/SmallBlueRoundButton_Regular.png) center/100% 100% no-repeat'></div>
+<div style='width:44px;height:44px;background:url(assets/ui/Buttons/SmallBlueRoundButton_Regular.png) center/100% 100% no-repeat'></div>
+</div>
+<div class='cap'>主界面：左侧一个主按钮加三个次级入口，右侧进度卡告诉你下一关是什么</div>
+</div>
+<h3>操控与交互</h3>
+<table>
+<tr><th>元素</th><th>规则</th></tr>
+<tr><td>继续战役</td><td>有存档时直达下一关的编队界面；无存档时文字变为「开始战役」并先播放序章</td></tr>
+<tr><td>战役地图</td><td>进入关卡选择，可重玩已通关关卡刷评级</td></tr>
+<tr><td>焦点与快捷键</td><td>鼠标悬停高亮、按钮微放大；键盘上下键切换、回车确认；手柄方向键同理；ESC 返回</td></tr>
+<tr><td>右下角圆形按钮</td><td>音量总开关、语言与字幕，进设置页做细调</td></tr>
+<tr><td>氛围</td><td>火焰粒子从画面底部缓缓上升；标题文字有微弱火光呼吸；BGM 淡入</td></tr>
+</table>
+<div class='note'><b>素材说明：</b>按钮图为 320×320 的整张底图，Godot 中用 NinePatchRect 或 TextureButton 拉伸；进度卡使用 SpecialPaper 作底。示意图中的位置为比例参考，开发时按 1920×1080 基准布局。</div>
+<h2><span class='n'>03</span>战场界面</h2>
+<p class='lead'><b>战场占满全屏，所有操作信息收进底部一条「英雄指挥栏」。</b>玩家的视线只在两处移动：战场中间看局势，底部一条带看英雄和技能。画路线、放技能都不需要打开任何菜单。</p>
+<h3>常态：行军与接战</h3>
+<div class='mock' style='height:480px;background:linear-gradient(180deg,#3f7a45 0,#2f5d3a 100%)'>
+<div style='position:absolute;left:50%;top:8px;transform:translateX(-50%);width:420px;height:56px;background:url(assets/ui/Ribbons/Ribbon_Blue.png) center/100% 100% no-repeat;color:#fff;text-align:center;line-height:50px;font-size:14px'>防守战 · 渡河征战　坚守 <b style='color:#ffd98a'>01:12 / 04:00</b></div>
+<div class='hud' style='left:12px;top:12px;width:200px'>渡口据点 1800<div class='bar' style='margin-top:3px'><i class='hp' style='width:84%'></i></div></div>
+<div class='hud' style='right:12px;top:12px'>增援点 <b style='color:#ffd98a'>5</b>　⏸ ×2　1x</div>
+<div style='position:absolute;left:0;right:0;top:140px;height:64px;background:linear-gradient(180deg,#3c8fc2,#2c6f9e)'></div>
+<img src='assets/terrain/Bridge/Bridge_All.png' style='position:absolute;left:30%;top:118px;width:170px' alt='桥'>
+<img src='assets/building/Blue%20Buildings/Castle.png' style='position:absolute;left:50%;bottom:150px;width:180px;transform:translateX(-50%)' alt='据点'>
+<div style='position:absolute;left:28%;top:70px;width:96px;height:96px;overflow:hidden'><div style='width:192px;height:192px;background:url(assets/monster/Goblin%20Raiders/Spear%20Goblin/Spear%20Goblin_Idle.png) 0 0 no-repeat;transform:scale(.5);transform-origin:0 0'></div></div>
+<div style='position:absolute;left:24%;bottom:190px;width:96px;height:96px;overflow:hidden'><div style='width:192px;height:192px;background:url(assets/human/Blue%20Units/Lancer/Lancer_Idle.png) 0 0 no-repeat;transform:scale(.5);transform-origin:0 0'></div></div>
+<div class='hud' style='right:12px;top:60px;width:120px;height:80px;font-size:11px'>小地图<div style='margin-top:4px;height:46px;background:#2f5d3a'></div></div>
+<div style='position:absolute;left:0;right:0;bottom:0;height:118px;background:rgba(20,14,9,.92);border-top:3px solid #8a6a3d'></div>
+<div style='position:absolute;left:18px;bottom:12px;display:flex;gap:10px'>
+<div style='text-align:center;font-size:11px;width:70px;background:rgba(20,14,9,.7);border:2px solid #ffd98a;border-radius:8px;padding:3px'><img src='assets/avatar/human/Avatars_01.png' width='46' alt=''><div class='bar'><i class='hp' style='width:78%'></i></div><div class='bar' style='margin-top:2px'><i style='background:#c9a0ff;width:86%;display:block;height:100%'></i></div>让娜</div>
+<div style='text-align:center;font-size:11px;width:70px;background:rgba(20,14,9,.7);border:2px solid var(--line);border-radius:8px;padding:3px'><img src='assets/avatar/human/Avatars_02.png' width='46' alt=''><div class='bar'><i class='hp' style='width:92%'></i></div><div class='bar' style='margin-top:2px'><i style='background:#c9a0ff;width:30%;display:block;height:100%'></i></div>兰斯洛</div>
+<div style='text-align:center;font-size:11px;width:70px;background:rgba(20,14,9,.7);border:2px solid var(--line);border-radius:8px;padding:3px;opacity:.45'><img src='assets/avatar/human/Avatars_03.png' width='46' alt=''><div class='bar'></div><div class='bar' style='margin-top:2px'></div>艾拉 ✝</div>
+</div>
+<div style='position:absolute;right:18px;bottom:14px;display:flex;gap:12px;align-items:flex-end'>
+<div class='hud' style='position:static;border-radius:50%;width:66px;height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px'>火焰箭<br>就绪</div>
+<div class='hud' style='position:static;border-radius:50%;width:66px;height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;opacity:.7'>烈焰风暴<br>8s</div>
+<div class='hud' style='position:static;border-radius:50%;width:80px;height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;border:3px solid var(--purple);box-shadow:0 0 14px var(--purple)'>陨石术<br><b style='color:#ffd98a'>怒 100</b></div>
+</div>
+<div class='cap' style='bottom:128px'>常态：顶部任务条、左上据点血条、右上增援与暂停、底部英雄指挥栏（头像、血条、怒气、三个技能环）</div>
+</div>
+<h3>关键状态一：画行军路线</h3>
+<div class='mock' style='height:300px;background:linear-gradient(180deg,#3f7a45 0,#2f5d3a 100%)'>
+<svg style='position:absolute;inset:0;width:100%;height:100%' viewBox='0 0 1100 300' preserveAspectRatio='none'><path d='M200 250 C 300 210, 430 190, 540 130 S 760 80, 860 60' fill='none' stroke='#ffd98a' stroke-width='5' stroke-dasharray='12 9'/><circle cx='540' cy='130' r='13' fill='#4a90d9' stroke='#fff' stroke-width='3'/><circle cx='860' cy='60' r='15' fill='#e8602c' stroke='#fff' stroke-width='3'/><text x='556' y='118' fill='#fff' font-size='15'>路点 1</text><text x='880' y='56' fill='#fff' font-size='15'>目标：攻击据点</text></svg>
+<div style='position:absolute;left:12%;bottom:22px;width:96px;height:96px;overflow:hidden'><div style='width:192px;height:192px;background:url(assets/human/Blue%20Units/Warrior/Warrior_Idle.png) 0 0 no-repeat;transform:scale(.5);transform-origin:0 0'></div></div>
+<div class='hud' style='left:10px;top:10px'>从英雄头像拖出路线，最多 3 个路点；长按路点切换「强行军」</div>
+<div class='hud' style='right:10px;bottom:10px'>松手即确认，路线可随时重画</div>
+<div class='cap'>路线预览：虚线实时跟手，经过箭塔射程时线段变红提醒</div>
+</div>
+<h3>关键状态二：技能瞄准（画面放慢 30%）</h3>
+<div class='mock' style='height:300px;background:linear-gradient(180deg,#2f5d3a 0,#244a2c 100%)'>
+<div style='position:absolute;inset:0;background:rgba(0,0,0,.28)'></div>
+<div style='position:absolute;left:50%;top:50%;width:230px;height:230px;transform:translate(-50%,-50%);border:3px dashed #ffc857;border-radius:50%;background:rgba(255,200,87,.16)'></div>
+<div style='position:absolute;left:46%;top:36%;width:96px;height:96px;overflow:hidden'><div style='width:192px;height:192px;background:url(assets/monster/Goblin%20Raiders/Spear%20Goblin/Spear%20Goblin_Idle.png) 0 0 no-repeat;transform:scale(.5);transform-origin:0 0'></div></div>
+<div style='position:absolute;left:53%;top:46%;width:96px;height:96px;overflow:hidden'><div style='width:192px;height:192px;background:url(assets/monster/Goblin%20Raiders/Torch%20Goblin/Torch%20Goblin_Idle.png) 0 0 no-repeat;transform:scale(.5);transform-origin:0 0'></div></div>
+<div class='hud' style='left:50%;top:12px;transform:translateX(-50%);border-color:#ffc857;color:#ffd98a'>烈焰风暴 · 范围内 6 名敌人 · 点击确认，点空白取消</div>
+<div class='hud' style='right:16px;bottom:14px;border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;border:3px solid #ffc857;box-shadow:0 0 16px #ffc857'>烈焰<br>风暴</div>
+<div class='cap'>瞄准：范围圈跟随指针，圈内敌人高亮，战场放慢 30%，取消不消耗冷却</div>
+</div>
+<h3>布局与交互规则</h3>
+<table>
+<tr><th>区域</th><th>内容</th><th>交互</th></tr>
+<tr><td>顶部任务条</td><td>任务类型、倒计时或目标进度（对攻战显示「剩余敌军 N」，突袭战显示目标与警戒值）</td><td>只读，不遮挡战场中央</td></tr>
+<tr><td>左上</td><td>据点或主堡血条</td><td>只读</td></tr>
+<tr><td>右上</td><td>增援点、战术暂停、速度、小地图</td><td>点击增援点弹出兵种快捷条，一键召唤；暂停为空格键</td></tr>
+<tr><td>底部左</td><td>英雄头像、血条、怒气条</td><td>点击选中并高亮；从头像拖出即画路线（没有撤退键，后退也是一条路线）；阵亡灰化</td></tr>
+<tr><td>底部右</td><td>选中英雄的三个技能环</td><td>单击进入瞄准；PC 快捷键 Q、W、E；怒气满的终极技外圈发光</td></tr>
+<tr><td>战场内</td><td>预警圈、头顶状态、飘字</td><td>红圈为敌方技能落点，提前 0.8 到 1.5 秒出现</td></tr>
+</table>
+<div class='note'><b>相对旧版的改进：</b>旧版英雄状态栏和操作栏各占一层，信息分散；新版合并为一条指挥栏，减少视线移动。路线直接从头像拖出，不再需要先选英雄再点出击按钮，一次拖动完成「选择加下令」。</div>
+<h2><span class='n'>04</span>英雄殿堂</h2>
+<p class='lead'><b>一屏看完「选谁、谁强在哪、怎么变强」。</b>左栏选人，中栏看立绘与属性，右栏看技能并直接升级，不再层层翻页。</p>
+<div class='mock' style='height:470px;background:#2a1a10 url(assets/ui/start.png) center/cover'>
+<div style='position:absolute;inset:0;background:rgba(20,10,5,.84)'></div>
+<div style='position:absolute;left:50%;top:8px;transform:translateX(-50%);width:360px;height:52px;background:url(assets/ui/Ribbons/Ribbon_Blue.png) center/100% 100% no-repeat;color:#fff;text-align:center;line-height:46px;font-size:16px;letter-spacing:4px'>英雄殿堂</div>
+<div style='position:absolute;left:16px;top:70px;width:190px;bottom:16px;background:rgba(20,14,9,.85);border:2px solid #8a6a3d;border-radius:8px;padding:8px;font-size:12px;color:#e4d8c0'>
+<div style='display:flex;gap:4px;margin-bottom:8px'><span class='tag'>全部 12</span><span class='tag'>已解锁 4</span></div>
+<div style='display:flex;align-items:center;gap:8px;padding:4px;border:2px solid #ffd98a;border-radius:6px;margin-bottom:5px'><img src='assets/avatar/human/Avatars_01.png' width='40' alt=''>让娜 · Lv3 ★★★</div>
+<div style='display:flex;align-items:center;gap:8px;padding:4px;margin-bottom:5px'><img src='assets/avatar/human/Avatars_02.png' width='40' alt=''>兰斯洛 · Lv2 ★★</div>
+<div style='display:flex;align-items:center;gap:8px;padding:4px;margin-bottom:5px'><img src='assets/avatar/human/Avatars_03.png' width='40' alt=''>艾拉 · Lv2 ★★</div>
+<div style='display:flex;align-items:center;gap:8px;padding:4px;margin-bottom:5px'><img src='assets/avatar/human/Avatars_04.png' width='40' alt=''>皮埃尔 · Lv1 ★</div>
+<div style='display:flex;align-items:center;gap:8px;padding:4px;opacity:.4'><div style='width:40px;height:40px;background:#000;border-radius:4px'></div>🔒 第 4 关开场入队</div>
+</div>
+<div style='position:absolute;left:222px;right:340px;top:70px;bottom:16px;background:rgba(20,14,9,.6);border:2px solid #8a6a3d;border-radius:8px;color:#e4d8c0;font-size:13px'>
+<img src='assets/avatar/human/Avatars_01.png' width='170' style='position:absolute;left:24px;top:20px' alt='让娜'>
+<div style='position:absolute;left:216px;top:20px'><div style='font-size:22px;color:#ffd98a'>让娜</div><div>火焰学派 · 法师 · SSR</div><div style='margin-top:4px'>★★★☆☆☆　Lv3 / 10</div><div style='margin-top:4px;font-size:12px;color:var(--mute)'>天赋：星火不灭（生命低于 30% 时技能伤害 +40%，怒气获取 +50%）</div></div>
+<div style='position:absolute;left:24px;right:24px;bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px'>
+<div>生命 120<div class='bar'><i class='hp' style='width:60%'></i></div></div><div>攻击 15<div class='bar'><i class='hp' style='width:30%'></i></div></div>
+<div>防御 18<div class='bar'><i class='hp' style='width:36%'></i></div></div><div>智力 28<div class='bar'><i class='mp' style='width:80%'></i></div></div>
+<div>魔防 22<div class='bar'><i class='mp' style='width:44%'></i></div></div><div>技巧 12<div class='bar'><i class='hp' style='width:24%'></i></div></div>
+</div>
+</div>
+<div style='position:absolute;right:16px;top:70px;width:310px;bottom:16px;background:rgba(20,14,9,.85);border:2px solid #8a6a3d;border-radius:8px;padding:10px;font-size:12px;color:#e4d8c0'>
+<div style='color:#ffd98a;margin-bottom:6px'>技能</div>
+<div style='padding:6px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px'><b>火焰箭</b>　冷却 5s<br>单体，智力 ×3.5，射程 4 格</div>
+<div style='padding:6px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px'><b>烈焰风暴</b>　冷却 12s<br>3×3 范围，智力 ×3，射程 3 格</div>
+<div style='padding:6px;border:2px solid var(--purple);border-radius:6px;margin-bottom:10px'><b>陨石术</b>　终极 · 怒气 100<br>5×5 范围，智力 ×4.5，射程 5 格，附灼烧 5 秒</div>
+<div style='background:url(assets/ui/Buttons/BigRedButton_Regular.png) center/100% 100% no-repeat;height:58px;color:#fff;text-align:center;line-height:52px;font-size:16px;font-weight:bold'>升级 Lv3 → 4</div>
+<div style='text-align:center;margin-top:4px;color:var(--mute)'>需要经验 180　当前 200</div>
+</div>
+<div class='cap' style='bottom:2px'>英雄殿堂：左选人，中看立绘与六维属性，右看技能并一键升级</div>
+</div>
+<h3>操控与规则</h3>
+<table>
+<tr><th>元素</th><th>规则</th></tr>
+<tr><td>左栏英雄列表</td><td>点击切换英雄，上下键或手柄方向键同样可用；未解锁英雄显示剪影和解锁条件</td></tr>
+<tr><td>中栏立绘与属性</td><td>展示等级（1 到 10）、星级（1 到 6）、六维属性条；升级前预览属性增量，增加的数值以绿字显示</td></tr>
+<tr><td>右栏技能</td><td>每位英雄 2 个冷却技加 1 个怒气终极技；点击技能可预览范围与效果说明，并试听技能语音</td></tr>
+<tr><td>升级按钮</td><td>唯一的主操作，经验足够时高亮，不足时置灰并显示还差多少</td></tr>
+<tr><td>升星</td><td>消耗「英雄徽记」（首次通关各关按评级获得，数量见兵种与数值页的奖励表），星级提升带来属性加成与技能强化，首发不设转职树与 SP 进阶</td></tr>
+</table>
+<div class='note'><b>素材说明：</b>示意图中属性条取 1 级基础值、实际按当前等级与星级显示，立绘暂用头像放大，实际使用 <code>assets/hero</code> 下的英雄全身像；背景沿用 <code>ui/start.png</code> 加暗色遮罩，标题条用 <code>Ribbon_Blue</code>。</div>
+<h2><span class='n'>05</span>素材对应表</h2>
+<p>三个界面全部用现有素材拼装，不新增美术。路径相对于 <code>assets/</code>，开发时在 Godot 里按同名目录导入。</p>
+<table>
+<tr><th>界面元素</th><th>素材文件</th><th>用法</th></tr>
+<tr><td>主界面背景</td><td><code>ui/start.png</code>（2732×1534）</td><td>TextureRect 铺满，左侧叠一层从深到透明的渐变保证按钮可读</td></tr>
+<tr><td>主按钮「继续战役」</td><td><code>ui/Buttons/BigRedButton_Regular.png</code>（320×320）</td><td>TextureButton 拉伸，文字用 Label 叠加；悬停放大 1.05 倍</td></tr>
+<tr><td>次级按钮</td><td><code>ui/Buttons/BigBlueButton_Regular.png</code>（320×320）</td><td>同上，高度比主按钮矮一档</td></tr>
+<tr><td>圆形小按钮</td><td><code>ui/Buttons/SmallBlueRoundButton_Regular.png</code>（128×128）</td><td>音量、字幕、设置入口</td></tr>
+<tr><td>战役进度卡</td><td><code>ui/Papers/SpecialPaper.png</code></td><td>NinePatchRect 作底，内放下一关信息与头像</td></tr>
+<tr><td>战场顶部任务条、殿堂标题条</td><td><code>ui/Ribbons/Ribbon_Blue.png</code></td><td>NinePatchRect 拉伸，居中放文字</td></tr>
+<tr><td>英雄头像</td><td><code>avatar/human/Avatars_01.png</code> 至 <code>Avatars_12.png</code>（256×256）</td><td>指挥栏缩放到 46 像素，殿堂列表 40 像素；对应关系开发时核对</td></tr>
+<tr><td>英雄立绘（殿堂中栏）</td><td><code>hero/*-body.png</code></td><td>每位英雄一张全身像；缺图的英雄先用头像放大占位</td></tr>
+<tr><td>桥梁、据点</td><td><code>terrain/Bridge/Bridge_All.png</code>、<code>building/Blue Buildings/Castle.png</code></td><td>战场内 Sprite2D，敌方换 Red Buildings 同名文件</td></tr>
+<tr><td>单位</td><td><code>human/Blue Units/*</code>、<code>monster/*</code></td><td>192×192 帧的精灵表，AnimatedSprite2D 按帧播放；文档示意图只取第一帧</td></tr>
+<tr><td>血条、怒气条</td><td>现有 <code>ui/Bars</code> 系列</td><td>血条绿色，敌方红色，怒气条紫色（开发时用 TextureProgressBar 着色）</td></tr>
+<tr><td>技能环</td><td>圆形按钮底图加技能图标</td><td>冷却用顺时针遮罩，怒气满时外圈发光；技能图标暂用 <code>ui/Icons</code> 里最接近的图，缺口列入补充清单</td></tr>
+<tr><td>特效</td><td><code>effect/Fire_01.png</code>、<code>Explosion_01.png</code>、<code>Dust_01.png</code>、<code>Water Splash.png</code> 等</td><td>技能与预警圈的粒子和帧动画</td></tr>
+</table>
+<div class='warn'><b>素材缺口：</b>技能图标需要每个技能一个，现有 Icons 只能近似顶替；英雄全身立绘并非 12 位齐全；骑兵与飞兵的正式美术仍在补充清单中。这些都不阻塞开发，先用占位图。</div>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 界面重设计</div>
+</div>
+</body>
+</html>

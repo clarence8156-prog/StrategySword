@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>界面与画面 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>界面与画面</h1>
+<div class="sub">主菜单 · 编队 · 战场 HUD · 关卡选择 · 结算 · 美术与特效</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html">玩法与操控</a><a href="02_screens.html" class="on">界面与画面</a><a href="03_heroes.html">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html">音效与配音</a><a href="07_tech_plan.html">技术与排期</a><a href="08_ui_redesign.html">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class="n">01</span>主菜单与关卡选择</h2>
+<div class="note"><b>已被取代：</b>主菜单与战场 HUD 以「界面重设计」页为准，本页这两部分只作对照；编队、结算和美术仍以本页为准。</div><h3>主菜单</h3>
+<div class="mock" style="height:380px;background:linear-gradient(180deg,#2a1a10 0,#5a2a14 55%,#e8602c 130%)">
+<img src="assets/ui/start.png" style="position:absolute;left:50%;top:20px;height:120px;transform:translateX(-50%)" alt="标题">
+<div style="position:absolute;left:50%;top:26px;transform:translateX(-50%);text-align:center;color:#ffd98a;font-size:34px;letter-spacing:6px;text-shadow:0 0 22px #e8602c">火焰之诗</div>
+<div style="position:absolute;left:50%;top:74px;transform:translateX(-50%);color:#e4d8c0;letter-spacing:4px;font-size:13px">王国崛起</div>
+<img src="assets/building/Red%20Buildings/Castle.png" style="position:absolute;right:6%;bottom:36px;width:190px;filter:drop-shadow(0 0 24px #e8602c)" alt="燃烧的城堡">
+<img src="assets/hero/Jeanne-body.png" style="position:absolute;left:12%;bottom:30px;height:150px" alt="让娜背影">
+<div style="position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;flex-direction:column;gap:10px;width:200px">
+<div style="background:url('assets/ui/Buttons/BigBlueButton_Regular.png') center/100% 100% no-repeat;height:44px;color:#fff;text-align:center;line-height:40px">开始战役</div>
+<div style="background:url('assets/ui/Buttons/BigBlueButton_Regular.png') center/100% 100% no-repeat;height:44px;color:#fff;text-align:center;line-height:40px">继续</div>
+<div style="background:url('assets/ui/Buttons/BigBlueButton_Regular.png') center/100% 100% no-repeat;height:44px;color:#fff;text-align:center;line-height:40px">英雄殿堂</div>
+<div style="background:url('assets/ui/Buttons/BigRedButton_Regular.png') center/100% 100% no-repeat;height:44px;color:#fff;text-align:center;line-height:40px">设置</div>
+</div>
+<div class="cap">主菜单：让娜背影面向燃烧的城堡，火焰粒子飘散，BGM 渐入</div>
+</div>
+<h3>关卡选择（战役地图）</h3>
+<p>一张羊皮纸大地图，10 个节点沿卢瓦尔河从洛林一路连到奥尔良。节点图标按任务类型区分：<b>🏰 攻城</b>、<b>🛡️ 防守</b>、<b>⚡ 突袭</b>、<b>⚔️ 对攻</b>。已通关节点点亮，当前节点有火焰标记，未解锁节点灰化。</p>
+<div class="mock" style="height:300px;background:#cdb88a">
+<svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 1100 300" preserveAspectRatio="none"><path d="M60 230 C200 120,300 260,430 160 S650 80,760 170 S980 90,1050 60" fill="none" stroke="#6b4a24" stroke-width="4" stroke-dasharray="4 10"/><path d="M0 150 C250 190,500 110,1100 140" fill="none" stroke="#4a90d9" stroke-width="16" opacity=".55"/></svg>
+<div class="hud" style="left:4%;top:190px">1 偏乡觉醒 🏰</div>
+<div class="hud" style="left:14%;top:120px">2 邂逅羁绊 🛡️</div>
+<div class="hud" style="left:26%;top:200px">3 初建军势 ⚡</div>
+<div class="hud" style="left:38%;top:116px;border-color:#e8602c;box-shadow:0 0 14px #e8602c">4 渡河征战 🛡️ 🔥</div>
+<div class="hud" style="left:52%;top:70px;opacity:.55">5 远征贫瘠 ⚔️</div>
+<div class="hud" style="left:62%;top:170px;opacity:.55">6 入局王权 ⚡</div>
+<div class="hud" style="left:74%;top:100px;opacity:.55">7 流言四起🛡️</div>
+<div class="hud" style="left:84%;top:200px;opacity:.55">8 王室凉薄 🏰</div>
+<div class="hud" style="left:88%;top:60px;opacity:.55">9 · 10 …</div>
+<div class="cap">战役地图示意：第 4 关为当前关卡，后续灰化</div>
+</div>
+
+<h2><span class="n">02</span>编队界面</h2>
+<p>战前只做三件事：<b>选英雄、配技能、看敌情</b>。界面左侧是英雄池，中间是编队槽，右侧是本关敌情预告，一屏完成，不进二级菜单。</p>
+<div class="mock" style="height:430px;background:#2a2118">
+<div class="hud" style="left:12px;top:10px">第 4 关 · 渡河征战（防守战） &nbsp; 建议战力 <b style="color:#ffd98a">1100</b></div>
+<div style="position:absolute;left:12px;top:52px;bottom:70px;width:26%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:8px;overflow:hidden">
+<div style="color:#ffd98a;font-size:12px;margin-bottom:6px">英雄池（已解锁 5）</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+<div style="text-align:center;font-size:11px"><img src="assets/avatar/human/Avatars_01.png" width="52" alt=""><br>让娜</div>
+<div style="text-align:center;font-size:11px"><img src="assets/avatar/human/Avatars_02.png" width="52" alt=""><br>兰斯洛</div>
+<div style="text-align:center;font-size:11px"><img src="assets/avatar/human/Avatars_03.png" width="52" alt=""><br>艾拉</div>
+<div style="text-align:center;font-size:11px"><img src="assets/avatar/human/Avatars_04.png" width="52" alt=""><br>皮埃尔</div>
+<div style="text-align:center;font-size:11px"><img src="assets/avatar/human/Avatars_05.png" width="52" alt=""><br>玛格丽特</div>
+</div></div>
+<div style="position:absolute;left:29%;top:52px;bottom:70px;width:42%;background:rgba(0,0,0,.25);border:1px solid var(--gold);border-radius:8px;padding:10px">
+<div style="color:#ffd98a;font-size:12px;margin-bottom:8px">编队（3 / 3）</div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+<div class="card" style="padding:8px;font-size:12px"><img src="assets/avatar/human/Avatars_01.png" width="40" alt=""> <b>让娜</b> Lv3<br>兵种：步兵<br>技能：火焰箭 / 烈焰风暴 / <span class="t-ult">陨石术</span></div>
+<div class="card" style="padding:8px;font-size:12px"><img src="assets/avatar/human/Avatars_02.png" width="40" alt=""> <b>兰斯洛</b> Lv3<br>兵种：枪兵<br>技能：石肤 / 护盾 / <span class="t-ult">大地震击</span></div>
+<div class="card" style="padding:8px;font-size:12px"><img src="assets/avatar/human/Avatars_03.png" width="40" alt=""> <b>艾拉</b> Lv2<br>兵种：僧兵<br>技能：疗伤 / 群体治疗 / <span class="t-ult">冰封结界</span></div>
+</div></div>
+<div style="position:absolute;right:12px;top:52px;bottom:70px;width:25%;background:rgba(0,0,0,.35);border:1px solid var(--red);border-radius:8px;padding:8px;font-size:12px">
+<div style="color:#ff8a80;margin-bottom:6px">敌情预告</div>
+<div>第 1 波（0:20）：步兵 ×8，走北桥</div>
+<div>第 2 波（1:10）：骑兵 ×6，走浅滩</div>
+<div>第 3 波（2:00）：英雄 + 弓兵 ×6，双路</div>
+<div style="margin-top:6px;color:var(--mute)">推荐：枪兵克骑兵，守住浅滩</div>
+</div>
+<div style="position:absolute;right:16px;bottom:12px;width:150px;height:46px;background:url('assets/ui/Buttons/BigRedButton_Regular.png') center/100% 100% no-repeat;color:#fff;text-align:center;line-height:42px">出征</div>
+<div class="cap">编队界面：一屏完成选英雄、看兵种克制、读敌情</div>
+</div>
+<h2><span class="n">03</span>战场 HUD（已被「界面重设计」页取代，仅作对照）</h2>
+<p>战场画面占屏幕 80% 以上，HUD 只保留五样东西：<b>顶部任务栏、英雄栏、技能环、预警圈、小地图</b>。其他信息都直接画在单位头顶，不弹窗。</p>
+<div class="mock" style="height:460px;background:linear-gradient(180deg,#3f7a45 0,#2f5d3a 100%)">
+<div class="hud" style="left:12px;top:10px">防守战 · 渡河征战 &nbsp; 坚守 <b style="color:#ffd98a">01:12 / 04:00</b></div>
+<div class="hud" style="left:50%;top:10px;transform:translateX(-50%);width:200px">据点耐久<div class="bar" style="margin-top:3px"><i class="hp" style="width:84%"></i></div></div>
+<div class="hud" style="right:12px;top:10px">增援点 <b style="color:#ffd98a">5</b> &nbsp;|&nbsp; ⏸ ×2 &nbsp;|&nbsp; 1x</div>
+<div style="position:absolute;left:0;right:0;top:150px;height:70px;background:linear-gradient(180deg,#3c8fc2,#2c6f9e)"></div>
+<img src="assets/terrain/Bridge/Bridge_All.png" style="position:absolute;left:30%;top:128px;width:170px" alt="桥">
+<img src="assets/building/Blue%20Buildings/Castle.png" style="position:absolute;left:50%;bottom:110px;width:190px;transform:translateX(-50%)" alt="据点">
+<div style="position:absolute;left:30%;top:80px;width:96px;height:96px;overflow:hidden"><div style="width:192px;height:192px;background:url('assets/monster/Goblin%20Raiders/Spear%20Goblin/Spear%20Goblin_Idle.png') 0 0 no-repeat;transform:scale(.5);transform-origin:0 0"></div></div>
+<div style="position:absolute;left:36%;top:90px;width:96px;height:96px;overflow:hidden"><div style="width:192px;height:192px;background:url('assets/monster/Goblin%20Raiders/Torch%20Goblin/Torch%20Goblin_Idle.png') 0 0 no-repeat;transform:scale(.5);transform-origin:0 0"></div></div>
+<div style="position:absolute;left:28%;top:56px;width:150px;height:150px;border:2px dashed var(--red);border-radius:50%;background:rgba(217,83,79,.18)"></div>
+<div class="hud" style="left:28%;top:34px;border-color:var(--red);color:#ff8a80">⚠ 敌方英雄 0.8s 后释放践踏</div>
+<div style="position:absolute;left:22%;bottom:150px;width:96px;height:96px;overflow:hidden"><div style="width:192px;height:192px;background:url('assets/human/Blue%20Units/Lancer/Lancer_Idle.png') 0 0 no-repeat;transform:scale(.5);transform-origin:0 0"></div></div>
+<div class="hud" style="left:21%;bottom:230px;padding:1px 8px">兰斯洛 · 护盾 80</div>
+<div class="hud" style="right:12px;top:48px;width:110px;height:76px;background:rgba(20,14,9,.9);font-size:11px">小地图<div style="margin-top:4px;height:42px;background:#2f5d3a;position:relative"><i style="position:absolute;left:30px;top:8px;width:6px;height:6px;background:#d9534f;border-radius:50%"></i><i style="position:absolute;left:48px;top:30px;width:6px;height:6px;background:#4a90d9;border-radius:50%"></i></div></div>
+<div class="hud" style="left:12px;bottom:12px;display:flex;gap:8px">
+<div style="text-align:center;font-size:11px;width:64px"><img src="assets/avatar/human/Avatars_01.png" width="44" alt=""><div class="bar"><i class="hp" style="width:78%"></i></div><div class="bar" style="margin-top:2px"><i class="mp" style="width:55%"></i></div>让娜</div>
+<div style="text-align:center;font-size:11px;width:64px"><img src="assets/avatar/human/Avatars_02.png" width="44" alt=""><div class="bar"><i class="hp" style="width:92%"></i></div><div class="bar" style="margin-top:2px"><i class="mp" style="width:30%"></i></div>兰斯洛</div>
+<div style="text-align:center;font-size:11px;width:64px;opacity:.45"><img src="assets/avatar/human/Avatars_03.png" width="44" alt=""><div class="bar"><i class="ehp" style="width:0"></i></div><div class="bar" style="margin-top:2px"><i class="mp" style="width:0"></i></div>艾拉 ✝</div>
+</div>
+<div style="position:absolute;right:16px;bottom:14px;display:flex;gap:10px">
+<div class="hud" style="position:static;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px">火焰箭<br>就绪</div>
+<div class="hud" style="position:static;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px">烈焰<br>风暴<br>8s</div>
+<div class="hud" style="position:static;border-radius:50%;width:74px;height:74px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;border:3px solid var(--purple)">陨石术<br><b style="color:#ffd98a">怒 86</b></div>
+</div>
+<div class="cap">防守战 HUD：红色虚线圈为敌方技能预警，英雄头顶显示护盾与状态</div>
+</div>
+<h3>HUD 元素说明</h3>
+<table>
+<tr><th>元素</th><th>位置</th><th>内容</th></tr>
+<tr><td>任务栏</td><td>顶部</td><td>任务类型、倒计时或目标进度、据点或主堡血条</td></tr>
+<tr><td>资源栏</td><td>右上</td><td>增援点数、战术暂停剩余次数、速度切换</td></tr>
+<tr><td>英雄栏</td><td>左下</td><td>头像、血条、怒气；阵亡灰化；点击选中，从头像拖出即画路线（没有撤退键）</td></tr>
+<tr><td>技能环</td><td>右下</td><td>选中英雄的 3 个技能，冷却用顺时针遮罩，怒气满时终极技发光</td></tr>
+<tr><td>预警圈</td><td>战场内</td><td>敌方技能和 Boss 大招落点提前 0.8 到 1.5 秒标红</td></tr>
+<tr><td>头顶信息</td><td>单位上方</td><td>英雄显示名字和金色血条，状态图标常驻，技能名飘字敌我通用</td></tr>
+<tr><td>小地图</td><td>右上</td><td>显示敌我队伍位置、路线、目标点</td></tr>
+</table>
+
+<h2><span class="n">04</span>结算界面</h2>
+<div class="grid g2">
+<div class="card"><h4>胜利结算</h4><ul><li>评级 S / A / B / C，按用时、存活英雄数、指挥次数、剩余据点耐久综合打分（突袭、对攻没有据点，改用我方存活兵力比例）。</li><li>展示经验获得、新解锁英雄或兵种、剧情收尾对白入口。</li><li>按钮：下一关、重玩提升评级、返回战役地图。</li></ul></div>
+<div class="card"><h4>失败结算</h4><ul><li>明确写出失败原因，如「据点被摧毁」或「全部英雄阵亡」，并给出一条针对性提示。</li><li>按钮：重试（保留上次编队）、调整编队、返回战役地图。</li><li>连续失败 2 次后，提示「降低难度一档」，不强制。</li></ul></div>
+</div>
+<table>
+<tr><th>评级</th><th>条件（防守战示例）</th><th>奖励</th></tr>
+<tr><td>S</td><td>据点耐久 ≥ 80%，无英雄阵亡，暂停 ≤ 1 次</td><td>经验 ×1.5，稀有道具</td></tr>
+<tr><td>A</td><td>据点耐久 ≥ 50%，英雄阵亡 ≤ 1</td><td>经验 ×1.25</td></tr>
+<tr><td>B</td><td>通关</td><td>经验 ×1.0</td></tr>
+<tr><td>C</td><td>通关但据点耐久 &lt; 20%</td><td>经验 ×0.8</td></tr>
+</table>
+
+<h2><span class="n">05</span>美术风格与特效</h2>
+<p class="lead"><b>沿用 Tiny Swords 像素风，统一暖色火光基调。</b>地面用 Tilemap 拼装，单位使用现有精灵表，不新增美术资源，重点靠光影、粒子和镜头表现提升精致感。</p>
+<div class="grid g3">
+<div class="card"><h4>素材清单</h4><ul><li>英雄、兵种：<code>assets/human</code>、<code>assets/hero</code></li><li>敌军：<code>assets/monster</code>（哥布林、牛头人、骷髅等）</li><li>建筑：<code>assets/building</code></li><li>地形：<code>assets/terrain</code></li><li>界面：<code>assets/ui</code></li></ul></div>
+<div class="card"><h4>学派特效配色</h4><ul><li><span style="color:#ff7043">火焰</span>：赤红火球、灼烧地面</li><li><span style="color:#8bc34a">大地</span>：翠绿石盾、地裂</li><li><span style="color:#4fc3f7">水</span>：蓝色水波、冰晶</li><li><span style="color:#e0e0e0">空气</span>：银白闪电、风刃</li></ul></div>
+<div class="card"><h4>镜头与打击感</h4><ul><li>终极技释放时镜头推近 8%，持续 0.4 秒。</li><li>击杀英雄时屏幕微震，0.15 秒。</li><li>暴击和克制有金色飘字，非克制伤害为白色。</li><li>战场飘云、水面泡沫、草丛摆动，营造生机感。</li></ul></div>
+</div>
+<h3>已有特效素材</h3>
+<p><img src="assets/effect/Fire_01.png" height="64" alt=""> <img src="assets/effect/Fire_02.png" height="64" alt=""> <img src="assets/effect/Explosion_01.png" height="64" alt=""> <img src="assets/effect/Explosion_02.png" height="64" alt=""> <img src="assets/effect/Dust_01.png" height="64" alt=""> <img src="assets/effect/Water%20Splash.png" height="64" alt=""></p>
+<div class="note"><b>说明：</b>上方图片是精灵表整张预览，游戏内按帧播放。若审核后认为画面精致度仍不够，可在开发阶段追加自绘光照层和后处理，不影响本文档的玩法设计。</div>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 界面与画面</div>
+</div>
+</body>
+</html>

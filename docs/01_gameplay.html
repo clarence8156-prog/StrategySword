@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>玩法与操控 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>玩法与操控</h1>
+<div class="sub">路线系统 · 技能系统 · 战术暂停 · AI 行为 · 战斗公式</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html" class="on">玩法与操控</a><a href="02_screens.html">界面与画面</a><a href="03_heroes.html">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html">音效与配音</a><a href="07_tech_plan.html">技术与排期</a><a href="08_ui_redesign.html">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class="n">01</span>行军路线系统</h2>
+<p class="lead"><b>玩家画的不是命令，是意图。</b>部队沿路线推进，路上遇敌自动接战，击溃后继续前进。路线可以随时重画，新路线从部队当前位置开始生效。</p>
+<h3>路线规则</h3>
+<table>
+<tr><th>规则</th><th>说明</th></tr>
+<tr><td>路点数量</td><td>每支队伍最多 3 个路点，最后一个路点可设为「驻守」或「攻击目标」</td></tr>
+<tr><td>接战行为</td><td>进入敌人 6 格内自动接战，不再按路线移动；敌人全灭或脱离后恢复路线</td></tr><tr><td>没有撤退键</td><td>接战中重画路线，队伍立即脱离并转向新路线；追击的敌人仍会跟随攻击（防守战敌军最远追 8 格，其余无上限），因此「退」要靠路线加技能（烟雾弹、冰封结界、护盾），后退本身也是一次路线决策</td></tr>
+<tr><td>强行军</td><td>长按路点可设为「强行军」，移速 +25%，但途中不会主动还击，适合穿越箭塔射程</td></tr>
+<tr><td>集结点</td><td>每关一个己方集结点，增援部队从这里出发，沿当前路线前进</td></tr>
+<tr><td>编组</td><td>每位英雄带领自己的兵种队伍，一支队伍一条路线，英雄与部队同行</td></tr>
+</table>
+<h3>地形对路线的影响</h3>
+<table>
+<tr><th>地形</th><th>移速</th><th>战斗修正</th><th>战术用途</th></tr>
+<tr><td>平原</td><td>100%</td><td>骑兵伤害 +10%</td><td>快速机动，易被箭塔集火</td></tr>
+<tr><td>森林</td><td>60%</td><td>步兵、枪兵防御 +15%，远程 -10%</td><td>埋伏和躲避视野</td></tr>
+<tr><td>丘陵</td><td>70%</td><td>全员防御 +12%，远程 +10%</td><td>弓兵阵地</td></tr>
+<tr><td>山地</td><td>40%</td><td>远程 +20%，骑兵不可通行</td><td>天然屏障</td></tr>
+<tr><td>河流</td><td>30%（持续 3 秒）</td><td>渡河中防御 -5%</td><td>桥梁是咽喉，渡河要付出代价</td></tr>
+<tr><td>桥梁</td><td>100%</td><td>无</td><td>最快路径，常有守军</td></tr>
+</table>
+<svg viewBox="0 0 760 220" style="width:100%;max-width:760px;background:#2f5d3a;border:2px solid #3b2d20;border-radius:10px;margin:10px 0">
+<rect x="0" y="84" width="760" height="50" fill="#2c6f9e"/>
+<rect x="340" y="78" width="80" height="62" fill="#8a6a3d"/>
+<circle cx="380" cy="30" r="92" fill="rgba(217,83,79,.18)" stroke="#d9534f" stroke-dasharray="6 5"/>
+<text x="380" y="34" fill="#fff" font-size="13" text-anchor="middle">箭塔射程</text>
+<path d="M90 200 L380 108 L380 30" fill="none" stroke="#ffd98a" stroke-width="3" stroke-dasharray="10 7"/>
+<text x="150" y="150" fill="#ffd98a" font-size="13">路线 A：走桥，最快，进箭塔射程</text>
+<path d="M90 200 L640 200 L660 60 L440 30" fill="none" stroke="#9be37f" stroke-width="3" stroke-dasharray="10 7"/>
+<text x="470" y="190" fill="#9be37f" font-size="13">路线 B：绕行渡河，慢，躲开箭塔</text>
+<circle cx="90" cy="200" r="9" fill="#4a90d9"/><text x="58" y="216" fill="#fff" font-size="12">集结点</text>
+</svg>
+<p style="color:var(--mute);font-size:13px">示意：同一目标两条路线，走桥快但承受箭塔火力，绕行安全但耗时，玩家需要结合兵力和技能冷却做选择。</p>
+
+<h2><span class="n">02</span>技能系统</h2>
+<p>每位英雄有 <b>2 个主动技（冷却制）+ 1 个终极技（怒气制）</b>，另有 1 个天赋被动。技能按类型分三种瞄准方式：</p>
+<table>
+<tr><th>类型</th><th>瞄准方式</th><th>示例</th><th>标签</th></tr>
+<tr><td>点目标</td><td>点技能环后点一个单位</td><td>火焰箭、疗伤</td><td><span class="tag t-atk">单体</span></td></tr>
+<tr><td>点区域</td><td>点技能环后点地面，显示范围圈</td><td>烈焰风暴、冰封结界</td><td><span class="tag t-aoe">范围</span></td></tr>
+<tr><td>自身 / 周围</td><td>点一下立即释放</td><td>铁壁、战鼓激励</td><td><span class="tag t-sup">辅助</span></td></tr>
+<tr><td>终极技</td><td>怒气满后点亮，释放同上</td><td>陨石术、复活之泉</td><td><span class="tag t-ult">终极</span></td></tr>
+</table>
+<h3>怒气规则</h3>
+<ul>
+<li>怒气上限 100。英雄造成伤害 +1 / 次，承受伤害 +1 / 次，击杀单位 +5，击杀敌方英雄 +30。</li>
+<li>怒气不会自然衰减，但英雄阵亡清零。终极技释放后怒气清零。</li>
+<li>施法有 0.8 秒前摇，期间英雄不能移动，可被眩晕打断，冷却不返还。</li>
+</ul>
+<div class="note"><b>为什么不用 Mana：</b>Mana 容易让玩家等蓝量满再连放，节奏机械。冷却加怒气让主动技稳定输出，终极技需要在战斗里「挣」出来，时机更有分量。</div>
+<h3>技能环交互</h3>
+<ol>
+<li>点击英雄头像，底部弹出 3 个技能环，显示冷却或怒气。</li>
+<li>点击技能环，画面放慢到 30%，显示有效范围与目标高亮。</li>
+<li>点击目标或地面确认释放，或点空白处取消，取消不消耗冷却。</li>
+</ol>
+<h2><span class="n">03</span>战术暂停与增援</h2>
+<div class="grid g2">
+<div class="card"><h4>⏸ 战术暂停</h4><ul><li>每关 2 次（部分剧情关 1 次或 3 次），单次最长 15 秒现实时间。</li><li>暂停时可以：重画路线、查看敌方行动预告、切换英雄选中状态。</li><li>暂停时<b>不能</b>放技能，避免用暂停卡出完美时机，保留操作压力。</li><li>每次暂停会在结算评分里计入「指挥次数」。</li></ul></div>
+<div class="card"><h4>🪖 战中增援</h4><ul><li>每关有「增援点数」，开局给定，击杀敌方精英和占领据点时追加。</li><li>消耗点数可在集结点召唤一队兵种（步兵 2 点、枪兵 2 点、弓兵 2 点、骑兵 3 点、飞兵 3 点、僧兵 3 点；魔物 3 点，仅编队里有奥黛特时可召唤）。</li><li>增援队伍出现后沿当前路线前进，无需额外操作。</li><li>增援冷却 12 秒，防止一次性倾泻。</li></ul></div>
+</div>
+<div class="note"><b>设计意图：</b>增援取代旧版的兵营和金矿经济。玩家依旧要权衡「现在补兵」还是「留点数应对下一波」，但不再花时间铺建筑。</div>
+
+<h2><span class="n">04</span>敌方 AI 行为</h2>
+<p>敌方 AI 分三层，保证对手看起来有章法，又不至于难以预测。</p>
+<table>
+<tr><th>层级</th><th>行为</th><th>说明</th></tr>
+<tr><td>战略层</td><td>按剧本波次出兵，Boss 关按阶段切换战术</td><td>由关卡 JSON 的波次表驱动，保证剧情节奏可控</td></tr>
+<tr><td>队伍层</td><td>选择路线、集火目标、保护后排</td><td>优先打落单英雄；敌方没有撤退行为，残血队伍原地死战，保证「全歼」类关卡不会陷入追逃；弓兵优先打后排</td></tr>
+<tr><td>单位层</td><td>寻敌、接战、使用技能</td><td>寻路使用导航网格（NavigationAgent2D），英雄技能冷却好后按优先级释放，释放前 0.8 秒头顶出现红色预警圈</td></tr>
+</table>
+<h3>四类任务的胜负条件</h3><table><tr><th>任务</th><th>胜利</th><th>失败</th><th>与相邻类型的区别</th></tr><tr><td>攻城战</td><td>摧毁指定建筑（据点或主堡）</td><td>全部英雄阵亡或超时</td><td>目标是建筑，不必杀光守军</td></tr><tr><td>防守战</td><td>坚守到倒计时结束</td><td>据点被毁</td><td>不要求击杀，守住即可</td></tr><tr><td>突袭战</td><td>达成指定目标：击杀指定英雄或指挥官，或焚毁补给</td><td>全部英雄阵亡或超时（警戒值满只会引来增援，不直接失败）</td><td>目标一达成立即获胜，其余敌人可以不管，无需撤离</td></tr><tr><td>对攻战</td><td>消灭战场上全部敌方单位（含所有后续波次，建筑不计）</td><td>全部英雄阵亡或超时</td><td>必须清场，漏掉一个都不算赢</td></tr></table><h3>对攻战细则</h3><table><tr><th>项目</th><th>规则</th></tr><tr><td>开局</td><td>双方在地图两侧相向出发，没有据点，有时间上限（写入关卡 JSON）</td></tr><tr><td>敌军出场</td><td>按波次表分批出场，总数固定并在编队界面的敌情预告中公开，不无限增援</td></tr><tr><td>敌军行为</td><td>全程主动推进，每 60 秒整体向我方当前位置靠拢一次，不撤退、不躲藏，避免玩家满地图找人</td></tr><tr><td>全歼判定</td><td>波次全部出场且场上敌方单位为 0；召唤物与倒戈单位计入，建筑不计</td></tr><tr><td>收尾提示</td><td>敌方剩余不超过 5 个单位时，小地图标出位置，任务栏显示「剩余敌军 N」</td></tr><tr><td>增援点</td><td>每关在 JSON 里单独设定，击杀是否追加按关卡规则（第 5 关不追加）</td></tr><tr><td>评级</td><td>按用时、阵亡英雄数、我方存活兵力比例、指挥次数，不使用据点耐久</td></tr></table><h3>四类任务的 AI 差异</h3>
+<table>
+<tr><th>任务</th><th>AI 特点</th></tr>
+<tr><td>攻城战</td><td>守军主要驻守，箭塔固定射击；英雄在玩家突破外围后才出击反扑</td></tr>
+<tr><td>防守战</td><td>敌军多路进攻，每波有明确「主攻路」和「佯攻路」，玩家需要读出来</td></tr>
+<tr><td>突袭战</td><td>敌军巡逻有固定路线和视野锥，玩家进入视野累积警戒值，满值则增援蜂拥而至</td></tr><tr><td>对攻战</td><td>敌军按波次分批出场后全程主动推进，每 60 秒整体向我方当前位置靠拢，不撤退不躲藏；最后 5 个单位会在小地图上暴露位置</td></tr>
+</table>
+<div class="warn"><b>公平性原则：</b>敌方不作弊，不无视视野，不无限增援。所有「看起来很强」的敌人都有可读的预警，玩家输了应该能说出为什么输。</div>
+
+<h2><span class="n">05</span>战斗公式</h2>
+<h3>物理伤害</h3>
+<p><code>伤害 = max(攻击 × 克制系数 × 地形攻击修正 − 防御 × 地形防御修正, 攻击 × 0.15) × 随机(0.9~1.1)</code></p>
+<ul>
+<li>下限为攻击力的 15%，保证高防单位也会被打痛。</li>
+<li>克制系数：克制方 ×1.3，被克制方防御 ×0.8；弓兵对飞兵 ×1.5。</li>
+<li>暴击：技巧 ÷ 200 作为暴击率，暴击伤害 ×1.5。</li>
+</ul>
+<h3>技能伤害</h3>
+<p><code>伤害 = 技能基础值 + 智力 × 技能系数 × 星级系数 − 目标魔防 × 0.3</code></p>
+<table>
+<tr><th>星级</th><th>1★</th><th>2★</th><th>3★</th><th>4★</th><th>5★</th><th>6★</th></tr>
+<tr><td>星级系数</td><td>0.8</td><td>0.9</td><td>1.0</td><td>1.1</td><td>1.2</td><td>1.35</td></tr>
+</table>
+<h3>治疗与护盾</h3>
+<p><code>治疗量 = 基础值 + 智力 × 治疗系数 × 星级系数</code>；护盾吸收量 = 智力 × 系数，持续时间 = 基础秒数 + 智力 × 0.2。</p>
+<h3>英雄带兵加成</h3>
+<table>
+<tr><th>英雄属性</th><th>对所带兵种的加成</th></tr>
+<tr><td>生命</td><td>兵种生命 +20%</td></tr>
+<tr><td>攻击</td><td>兵种攻击 +35%</td></tr>
+<tr><td>防御</td><td>兵种防御 +15%</td></tr>
+<tr><td>智力</td><td>兵种魔防 +30%</td></tr>
+<tr><td>技巧</td><td>兵种技巧 +10%</td></tr>
+</table>
+<p style="color:var(--mute);font-size:13px">以上加成沿用旧版设计文档的口径，具体数值会在「兵种与数值」页统一推算并给出战力曲线。</p>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 玩法与操控</div>
+</div>
+</body>
+</html>

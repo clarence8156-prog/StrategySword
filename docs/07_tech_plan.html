@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术与排期 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>技术与排期</h1>
+<div class="sub">工程结构 · 数据格式 · 核心系统 · 里程碑 · 风险</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html">玩法与操控</a><a href="02_screens.html">界面与画面</a><a href="03_heroes.html">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html">音效与配音</a><a href="07_tech_plan.html" class="on">技术与排期</a><a href="08_ui_redesign.html">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class='n'>01</span>工程结构与场景树</h2>
+<p class='lead'><b>数据与逻辑分离，关卡靠 JSON 驱动。</b>沿用旧版的外部 JSON 思路，但把实时战斗拆成独立的小系统，每个系统一个脚本、一个职责，方便单独测试和调数值。</p>
+<h3>目录结构</h3>
+<table>
+<tr><th>目录</th><th>内容</th></tr>
+<tr><td><code>res://assets/</code></td><td>美术与音频素材（从旧项目整理复制，按 avatar、building、effect、hero、human、monster、music、sfx、terrain、ui 分类）</td></tr>
+<tr><td><code>res://data/heroes/</code></td><td>12 位英雄的属性、成长、天赋、技能引用</td></tr>
+<tr><td><code>res://data/skills/</code></td><td>全部技能定义（按英雄分文件）</td></tr>
+<tr><td><code>res://data/units/</code></td><td>兵种与敌军属性</td></tr>
+<tr><td><code>res://data/levels/</code></td><td>10 关配置：任务类型、波次、巡逻路线、剧情节点</td></tr>
+<tr><td><code>res://data/story/</code></td><td>剧情台词与语音文件映射</td></tr>
+<tr><td><code>res://scenes/</code></td><td>菜单、编队、战场、结算等场景</td></tr>
+<tr><td><code>res://scripts/</code></td><td>核心系统脚本（见下表）</td></tr>
+</table>
+<h3>战场场景树</h3>
+<pre style='background:#120d09;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace;color:#e4d8c0'>Battle (Node2D)
+├─ World
+│  ├─ TileMapLayer         地面与地形
+│  ├─ Props                装饰、桥梁、森林
+│  ├─ Buildings            据点、箭塔、城门
+│  ├─ Units                英雄与兵种
+│  ├─ Projectiles          箭矢、法术弹体
+│  └─ Fx                   特效、预警圈、飘字
+├─ RouteLayer              行军路线绘制与预览
+├─ Systems
+│  ├─ BattleDirector       任务规则、胜负、倒计时
+│  ├─ WaveSpawner          波次与增援
+│  ├─ AIController         敌方三层 AI
+│  ├─ SkillSystem          技能、冷却、怒气
+│  ├─ AlertSystem          警戒值与视野锥（突袭）
+│  └─ AudioDirector        BGM、语音优先级、混音
+└─ Hud (CanvasLayer)
+   ├─ TopBar               任务栏
+   ├─ HeroBar              英雄栏
+   ├─ SkillRing            技能环
+   └─ Minimap</pre>
+<h3>核心脚本职责</h3>
+<table>
+<tr><th>脚本</th><th>职责</th><th>关键点</th></tr>
+<tr><td>Unit</td><td>单位基类：生命、移动、攻击、状态</td><td>英雄与兵种、敌我共用；状态用效果列表管理</td></tr>
+<tr><td>RouteFollower</td><td>沿路线移动，接战后暂停，脱战恢复</td><td>使用 NavigationAgent2D 避障，不自写 A*</td></tr>
+<tr><td>SkillSystem</td><td>读取技能 JSON，处理瞄准、前摇、命中、冷却</td><td>技能效果拆成可组合的小效果（伤害、治疗、护盾、位移、控制）</td></tr>
+<tr><td>AIController</td><td>战略层波次、队伍层选路集火、单位层寻敌</td><td>预警圈由 AI 在释放前 0.8 秒生成</td></tr>
+<tr><td>BattleDirector</td><td>四类任务的目标判定</td><td>任务类型为策略对象：Siege、Defense、Raid、Clash（对攻，全歼判定）</td></tr>
+<tr><td>SaveManager</td><td>存档：进度、英雄等级、星级</td><td>本地 JSON，一个存档位加一个自动存档</td></tr>
+</table>
+<div class='note'><b>相对旧版的简化：</b>去掉六边形网格、占地、建筑经济与 Mana，旧版驻守状态改为路线终点的「驻守」路点，战场改为连续坐标加导航网格，开发量约减少三分之一，节省出来的时间用于路线交互和数值校准。</div>
+
+<h2><span class='n'>02</span>数据格式</h2>
+<p>数值不进代码，全部在 JSON 里。下面是三类数据的字段示例，请审核字段是否够用。</p>
+<h3>关卡（节选）</h3>
+<pre style='background:#120d09;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace;color:#e4d8c0'>{
+  "id": 4,
+  "name": "渡河征战",
+  "mission": "defense",
+  "duration_sec": 240,
+  "objective": { "type": "hold", "target": "ford_post", "hp": 1800 },
+  "player": { "max_heroes": 3, "reinforce_points": 6, "pauses": 2 },
+  "waves": [
+    { "t": 20,  "lane": "north_bridge", "units": [{ "id": "spear_goblin", "n": 8 }] },
+    { "t": 70,  "lane": "shallows",     "units": [{ "id": "pig_rider", "n": 6 }] },
+    { "t": 120, "lane": "both",         "hero": "goblin_chief", "units": [{ "id": "archer_goblin", "n": 6 }] }
+  ],
+  "story": { "intro": "s04_intro", "outro": "s04_outro" },
+  "unlock": { "hero": "marguerite" },
+  "recommended_power": 1100
+}</pre>
+<div class='note'><b>任务类型取值：</b>mission 为 siege、defense、raid、clash 之一；objective.type 对应 destroy（摧毁建筑）、hold（坚守）、kill_target（击杀指定目标）、burn（焚毁补给）、eliminate_all（全歼，仅 clash）。clash 关卡的 duration_sec 为时间上限，waves 为敌方全部出场总数，不允许额外刷兵。</div><h3>英雄</h3>
+<pre style='background:#120d09;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace;color:#e4d8c0'>{
+  "id": "jeanne",
+  "name": "让娜",
+  "rarity": "SSR",
+  "school": "fire",
+  "role": "caster",
+  "stats": { "hp": 120, "attack": 15, "defense": 18, "intellect": 28, "magic_defense": 22, "technique": 12, "move_speed": 1.0 },
+  "growth": { "hp": 12, "attack": 1.5, "defense": 1.8, "intellect": 3.2, "magic_defense": 2.2, "technique": 1.0 },
+  "skills": ["fire_arrow", "flame_storm", "meteor"],
+  "talent": "undying_spark",
+  "troop_types": ["infantry", "spear", "cavalry"],
+  "avatar": "assets/avatar/human/Avatars_01.png",
+  "voice_set": "bv_jeanne"
+}</pre>
+<h3>技能</h3>
+<pre style='background:#120d09;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:13px/1.6 Consolas,monospace;color:#e4d8c0'>{
+  "id": "meteor",
+  "slot": "ultimate",
+  "cost": { "rage": 100 },
+  "cast_time": 0.8,
+  "target": { "mode": "area", "shape": "circle", "radius_tiles": 2.5, "range_tiles": 5 },
+  "effects": [
+    { "type": "damage", "scale": { "intellect": 4.5 }, "school": "fire" },
+    { "type": "burn", "duration": 5, "tick_scale": { "intellect": 0.3 } }
+  ],
+  "fx": "meteor_fall",
+  "sfx": "MagicSoundA",
+  "voice": "ult"
+}</pre>
+<div class='note'><b>说明：</b>示例中「格」在新玩法里换算为像素的固定系数（1 格 = 64 像素），保证旧版技能范围数值可以直接沿用。</div>
+<h2><span class='n'>03</span>核心系统设计要点</h2>
+<h3>路线与寻路</h3>
+<ul>
+<li>玩家路线只保存路点（最多 3 个），实际移动由 <code>NavigationAgent2D</code> 在导航网格上完成，自动绕开河流、悬崖、建筑和己方单位。</li>
+<li>队伍移动速度取队内最慢单位，英雄与兵种保持编队间距，避免英雄冲到最前面被集火。</li>
+<li>接战判定：敌人进入 6 格（384 像素）内进入接战，队伍内单位各自选目标；脱战 2 秒后恢复路线。</li>
+<li>地形修正通过导航层权重和地块属性实现，河流 30% 移速、森林 60% 等数值来自 <code>data/terrain.json</code>。</li>
+</ul>
+<h3>技能与怒气</h3>
+<ul>
+<li>技能由「瞄准、前摇、效果列表、冷却」四段组成，新增技能只需写 JSON，不需要写代码，复杂技能再挂脚本钩子。</li>
+<li>点技能环后全局时间缩放到 0.3，只影响战场，不影响 HUD 动画与语音；取消时恢复到 1.0。</li>
+<li>怒气变化走事件总线（造成伤害、承受伤害、击杀），便于统计和调试。</li>
+</ul>
+<h3>敌方 AI</h3>
+<ul>
+<li>战略层读取波次表；队伍层每 0.5 秒评估一次目标，评分 = 威胁 + 距离 + 克制 + 落单加成；单位层只做寻敌与攻击。</li>
+<li>敌方技能释放前统一生成预警圈，预警时间在关卡 JSON 中可调，便于难度分档。</li>
+</ul>
+<h3>性能目标</h3>
+<table>
+<tr><th>项目</th><th>目标</th></tr>
+<tr><td>同屏单位</td><td>80 个以内（我方约 25，敌方约 55）</td></tr>
+<tr><td>帧率</td><td>PC 60 FPS，中端手机 30 FPS 以上</td></tr>
+<tr><td>单位更新</td><td>AI 决策分帧执行，每帧最多处理 1/4 的单位</td></tr>
+<tr><td>包体</td><td>首发控制在 150 MB 以内，音频使用 OGG</td></tr>
+</table>
+<div class='note'><b>平台说明：</b>首发先做 PC（Windows），触控适配放在 M5，所有交互在设计阶段就按单手可操作的标准定义，减少后期返工。</div>
+
+<h2><span class='n'>04</span>里程碑与排期</h2>
+<p>以下为单人加 AI 辅助开发的估算，按周计，审核通过后可根据实际人力调整。</p>
+<table>
+<tr><th>里程碑</th><th>周期</th><th>交付内容</th><th>验收标准</th></tr>
+<tr><td>M0 立项</td><td>第 1 周</td><td>文档审核定稿；工程骨架；素材导入与命名整理；数据 JSON 骨架</td><td>工程可运行，空战场可加载</td></tr>
+<tr><td>M1 战斗原型</td><td>第 2 到 4 周</td><td>单位、路线绘制、寻路、接战、基础 AI；第 1 关可玩</td><td>第 1 关能打通，路线操作手感确认</td></tr>
+<tr><td>M2 技能与英雄</td><td>第 5 到 7 周</td><td>技能系统、怒气、技能环、预警圈；让娜、兰斯洛、艾拉、皮埃尔可用；第 2 到 3 关</td><td>技能放慢瞄准手感确认；防守与突袭规则可玩</td></tr>
+<tr><td>M3 内容铺开</td><td>第 8 到 12 周</td><td>其余 8 名英雄；第 4 到 10 关；Boss 机制；对攻战全歼规则；内奸与双阵营等特殊规则</td><td>10 关全流程可通关</td></tr>
+<tr><td>M4 剧情与音频</td><td>第 11 到 14 周</td><td>对话系统；临时配音接入；BGM 与音效映射；结局演出</td><td>全程有语音和字幕，音量混合合理</td></tr>
+<tr><td>M5 界面与打磨</td><td>第 13 到 16 周</td><td>菜单、编队、结算、英雄殿堂；特效、镜头、打击感；触控适配</td><td>画面达到「精美」验收清单</td></tr>
+<tr><td>M6 数值与测试</td><td>第 15 到 18 周</td><td>自动对战脚本校准战力曲线；难度分档；存档；全量回归</td><td>建议战力下通关率约 70%，无阻断 Bug</td></tr>
+<tr><td>M7 真人配音替换</td><td>可并行</td><td>主配先录，次配后录，文件名覆盖替换</td><td>全部语音替换完毕</td></tr>
+</table>
+<div class='note'><b>优先级策略：</b>M1 结束时做一次「手感评审」，如果路线加技能的操作不够好玩，在继续内容生产之前修改玩法，避免十关做完才发现核心不成立。</div>
+
+<h2><span class='n'>05</span>已确认决策与风险</h2>
+<h3>已确认的 9 项决策（按建议执行）</h3>
+<table>
+<tr><th>#</th><th>事项</th><th>决议</th><th>出处</th></tr>
+<tr><td>1</td><td>取消占地和建筑经济，改为编队加增援</td><td>同意，节奏更紧凑</td><td>总览</td></tr>
+<tr><td>2</td><td>操作模型：路线、技能时机、战术暂停</td><td>同意，M1 做手感评审</td><td>玩法页</td></tr>
+<tr><td>3</td><td>终极技改为怒气制</td><td>同意</td><td>玩法页</td></tr>
+<tr><td>4</td><td>转职树与 SP 进阶暂不纳入首发</td><td>同意，后续版本再补</td><td>英雄页</td></tr>
+<tr><td>5</td><td>骑兵与飞兵缺少美术素材：砍掉 / 顶替 / 补美术</td><td>先顶替，后期补</td><td>兵种页</td></tr>
+<tr><td>6</td><td>第 10 关结局是否做成分支（反抗 / 不反抗）</td><td>保持单一结局，悲壮基调更完整</td><td>关卡页</td></tr>
+<tr><td>7</td><td>BGM 至少补 3 首：突袭、Boss、终章独唱</td><td>补，终章必须补</td><td>音频页</td></tr>
+<tr><td>8</td><td>配音分级：主配全程、次配关键台词；首发仅中文</td><td>同意</td><td>音频页</td></tr>
+<tr><td>9</td><td>首发平台：PC 优先，触控放 M5</td><td>同意</td><td>技术页</td></tr>
+</table>
+<h3>主要风险</h3>
+<table>
+<tr><th>风险</th><th>影响</th><th>应对</th></tr>
+<tr><td>路线加技能的手感不如预期</td><td>核心玩法不成立</td><td>M1 手感评审，必要时调整暂停次数、慢动作比例或路点数</td></tr>
+<tr><td>数值失衡，部分关卡过难或过易</td><td>体验差</td><td>M6 用自动对战脚本跑数千局校准；提供三档难度</td></tr>
+<tr><td>像素素材画面不够精致</td><td>与「画面精美」预期不符</td><td>用光影、粒子、镜头与后处理补足；必要时追加自绘光照层</td></tr>
+<tr><td>素材缺口（骑兵、飞兵、部分音效与音乐）</td><td>阻塞内容生产</td><td>先顶替，列入补充清单，不阻塞开发</td></tr>
+<tr><td>配音量大（约 250 条战斗短句）</td><td>周期和成本</td><td>先用合成语音占位，真人录制可并行进行</td></tr>
+</table>
+<div class='warn'><b>下一步：</b>九项决策已确认并写入各章节。请审阅新增的「界面重设计」页（主界面、战场界面、英雄殿堂），通过之前不会开始任何游戏代码开发。</div>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 技术与排期</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英雄与技能 · 火焰之诗重制版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<h1>英雄与技能</h1>
+<div class="sub">十二位英雄 · 定位 · 三技能 · 成长与解锁</div>
+</header>
+<nav class="menu">
+<a href="index.html">总览</a><a href="01_gameplay.html">玩法与操控</a><a href="02_screens.html">界面与画面</a><a href="03_heroes.html" class="on">英雄与技能</a><a href="04_units_numbers.html">兵种与数值</a><a href="05_levels_story.html">关卡与剧情</a><a href="06_audio_voice.html">音效与配音</a><a href="07_tech_plan.html">技术与排期</a><a href="08_ui_redesign.html">界面重设计</a>
+</nav>
+<div class="wrap">
+<h2><span class="n">01</span>英雄定位总览</h2>
+<p class="lead"><b>每位英雄一个清晰的战场职责。</b>三个技能按「两个主动技加一个终极技」重排：前两个沿用旧版的低阶魔法（冷却制），第三个沿用旧版的高阶魔法并改为怒气制，数值口径保持一致。</p>
+<table>
+<tr><th>英雄</th><th>稀有度</th><th>职业定位</th><th>学派</th><th>射程</th><th>适配兵种</th><th>解锁</th></tr>
+<tr><td>让娜</td><td>SSR</td><td>圣女 · 法术输出</td><td>火焰</td><td>远程 3</td><td>步兵 枪兵 骑兵</td><td>第 1 关</td></tr>
+<tr><td>兰斯洛</td><td>SSR</td><td>骑士 · 坦克</td><td>大地</td><td>近战</td><td>步兵 枪兵</td><td>第 2 关</td></tr>
+<tr><td>艾拉</td><td>SR</td><td>修女 · 治疗辅助</td><td>水</td><td>远程 2</td><td>僧兵 步兵</td><td>第 2 关</td></tr>
+<tr><td>皮埃尔</td><td>SR</td><td>铁匠 · 功能辅助</td><td>大地</td><td>近战</td><td>步兵 枪兵</td><td>第 3 关</td></tr>
+<tr><td>玛格丽特</td><td>SSR</td><td>女巫 · 法术输出</td><td>空气</td><td>远程 3</td><td>飞兵 弓兵</td><td>第 4 关</td></tr>
+<tr><td>吉尔</td><td>SR</td><td>狂战士 · 物理输出</td><td>火焰</td><td>近战</td><td>骑兵 步兵</td><td>第 5 关</td></tr>
+<tr><td>贝特朗</td><td>SR</td><td>游侠 · 远程输出</td><td>空气</td><td>远程 3</td><td>弓兵 飞兵</td><td>第 6 关</td></tr>
+<tr><td>伊莎贝尔</td><td>SSR</td><td>圣女 · 治疗辅助</td><td>水</td><td>远程 2</td><td>僧兵 步兵</td><td>第 7 关</td></tr>
+<tr><td>阿兰</td><td>SR</td><td>斥候 · 突击刺客</td><td>空气</td><td>近战</td><td>飞兵 骑兵</td><td>第 8 关</td></tr>
+<tr><td>克洛德</td><td>SR</td><td>学者 · 功能辅助</td><td>大地</td><td>远程 2</td><td>步兵 枪兵</td><td>第 9 关</td></tr>
+<tr><td>奥黛特</td><td>SSR</td><td>暗影祭司 · 法术输出</td><td>火焰</td><td>远程 3</td><td>魔物 僧兵</td><td>第 10 关</td></tr>
+<tr><td>菲利普</td><td>SSR</td><td>统帅 · 功能辅助</td><td>空气</td><td>近战</td><td>骑兵 步兵 枪兵</td><td>通关后</td></tr>
+</table>
+<div class="note"><b>出场规则：</b>每关可编队英雄数随剧情递增：第 1 关 1 名，第 2 到 4 关 3 名，第 5 到 7 关 4 名，第 8 到 10 关 5 名。表中「第 N 关」解锁，指该关开场剧情结束后英雄入队，进入编队界面即可选用（第 2 关的兰斯洛、艾拉例外，在战斗中途登场）；已解锁英雄可在英雄殿堂查看与培养。</div>
+
+<h2><span class="n">02</span>英雄卡片（一）</h2>
+<div class="grid g2">
+<div class="card"><h4><img src="assets/avatar/human/Avatars_01.png" width="48" alt=""> 让娜 Jeanne · 圣女 <span class="tag t-ult">SSR</span></h4>
+<p>洛林乡间少女，以凡人之躯扛起王国。左手持盾，右手执火。</p>
+<p><b>属性（1 级）</b>生命 120 · 攻击 15 · 防御 18 · 智力 28 · 魔防 22 · 技巧 12 · 移速 1.0</p>
+<p><b>天赋「星火不灭」</b>生命低于 30% 时，技能伤害 +40%，怒气获取 +50%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>火焰箭</td><td>5 秒</td><td>单体，智力 ×3.5，射程 4 格</td></tr>
+<tr><td>烈焰风暴</td><td>12 秒</td><td>3×3 范围，智力 ×3，射程 3 格</td></tr>
+<tr><td><span class="t-ult">陨石术</span></td><td>怒气 100</td><td>5×5 范围，智力 ×4.5，射程 5 格，附灼烧 5 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_02.png" width="48" alt=""> 兰斯洛 Lancelot · 骑士 <span class="tag t-ult">SSR</span></h4>
+<p>效忠王旗多年的下级贵族，沉默而忠诚，是同伴最坚实的壁垒。</p>
+<p><b>属性（1 级）</b>生命 180 · 攻击 18 · 防御 32 · 智力 10 · 魔防 15 · 技巧 14 · 移速 0.8</p>
+<p><b>天赋「骑士之誓」</b>3 格内友方英雄受到伤害降低 15%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>石肤</td><td>8 秒</td><td>自身防御 +30%，持续 10 秒</td></tr>
+<tr><td>护盾</td><td>15 秒</td><td>3 格内友军护盾（智力 ×4），持续 8 秒</td></tr>
+<tr><td><span class="t-ult">大地震击</span></td><td>怒气 100</td><td>2 格内敌方受伤（智力 ×2.5）并震倒 2 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_03.png" width="48" alt=""> 艾拉 Aela · 修女 <span class="tag t-sup">SR</span></h4>
+<p>随军修女兼草药医者，让娜的挚友，见证全程兴衰。</p>
+<p><b>属性（1 级）</b>生命 100 · 攻击 10 · 防御 14 · 智力 26 · 魔防 24 · 技巧 10 · 移速 0.8</p>
+<p><b>天赋「慈悲之息」</b>治疗量 +15%，每次治疗驱散 1 个负面状态。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>疗伤</td><td>6 秒</td><td>友方单体回复（智力 ×4），射程 3 格</td></tr>
+<tr><td>群体治疗</td><td>14 秒</td><td>3 格内友军回复（智力 ×2.5）</td></tr>
+<tr><td><span class="t-ult">冰封结界</span></td><td>怒气 100</td><td>3×3 区域敌方冰封 3 秒，射程 4 格</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_04.png" width="48" alt=""> 皮埃尔 Pierre · 铁匠 <span class="tag t-sup">SR</span></h4>
+<p>洛林村庄的铁匠，「我打了一辈子铁，该打点别的了。」沉默的脊梁。</p>
+<p><b>属性（1 级）</b>生命 150 · 攻击 22 · 防御 25 · 智力 12 · 魔防 10 · 技巧 16 · 移速 0.7</p>
+<p><b>天赋「锻造之心」</b>驻守时，3 格内友方兵种防御 +12%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>铁壁</td><td>8 秒</td><td>3 格内友军防御 +20%，持续 8 秒</td></tr>
+<tr><td>地刺</td><td>12 秒</td><td>2 格区域地刺（智力 ×2），持续 5 秒</td></tr>
+<tr><td><span class="t-ult">装备强化</span></td><td>怒气 100</td><td>指定友方英雄攻击、防御各 +25%，持续 12 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_05.png" width="48" alt=""> 玛格丽特 Marguerite · 女巫 <span class="tag t-ult">SSR</span></h4>
+<p>南方山区的孤傲女巫，「风会带走一切，包括你们的敌人。」</p>
+<p><b>属性（1 级）</b>生命 95 · 攻击 12 · 防御 12 · 智力 30 · 魔防 20 · 技巧 18 · 移速 1.2</p>
+<p><b>天赋「风暴之眼」</b>行军中移速 +20%，攻击间隔 -15%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>闪电箭</td><td>5 秒</td><td>单体，智力 ×3，射程 5 格</td></tr>
+<tr><td>闪电链</td><td>10 秒</td><td>弹射 3 个目标（智力 ×2，逐次递减 30%）</td></tr>
+<tr><td><span class="t-ult">极速风暴</span></td><td>怒气 100</td><td>4 格内友军移速 +40%、攻速 +30%，持续 10 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_06.png" width="48" alt=""> 吉尔 Gilles · 狂战士 <span class="tag t-sup">SR</span></h4>
+<p>落魄领主次子，嗜战暴烈，「跟着你，总算有点意思。」</p>
+<p><b>属性（1 级）</b>生命 140 · 攻击 28 · 防御 14 · 智力 8 · 魔防 8 · 技巧 20 · 移速 1.1</p>
+<p><b>天赋「嗜血狂怒」</b>生命每降低 10%，攻击 +5%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>烈焰斩</td><td>6 秒</td><td>前方扇形 2 格，混合伤害（攻击 ×1.5 + 智力 ×1）</td></tr>
+<tr><td>狂暴</td><td>15 秒</td><td>自身攻击 +40%、防御 -20%，持续 8 秒</td></tr>
+<tr><td><span class="t-ult">炼狱冲锋</span></td><td>怒气 100</td><td>冲锋 3 格，沿途伤害（智力 ×3），落点 2 格内敌方恐慌 3 秒</td></tr></table></div>
+</div>
+<h2><span class="n">03</span>英雄卡片（二）</h2>
+<div class="grid g2">
+<div class="card"><h4><img src="assets/avatar/human/Avatars_07.png" width="48" alt=""> 贝特朗 Bertrand · 游侠 <span class="tag t-sup">SR</span></h4>
+<p>法兰西森林的猎手，「他们烧了我的林子，我就用箭回敬。」</p>
+<p><b>属性（1 级）</b>生命 90 · 攻击 25 · 防御 10 · 智力 14 · 魔防 12 · 技巧 24 · 移速 1.0</p>
+<p><b>天赋「鹰眼」</b>攻击范围 +1 格，对生命低于 30% 的敌方伤害 +25%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>穿云箭</td><td>5 秒</td><td>射程 6 格，单体混合伤害（攻击 ×1.5 + 智力 ×1.5）</td></tr>
+<tr><td>减速陷阱</td><td>12 秒</td><td>2 格区域敌方移速 -50%，持续 6 秒</td></tr>
+<tr><td><span class="t-ult">箭雨</span></td><td>怒气 100</td><td>4×3 区域持续 3 秒，每秒伤害（智力 ×1.5）</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_08.png" width="48" alt=""> 伊莎贝尔 Isabelle · 圣女 <span class="tag t-ult">SSR</span></h4>
+<p>巴黎贵族之女，「真正的优雅，是让伤者重新站起来。」</p>
+<p><b>属性（1 级）</b>生命 110 · 攻击 8 · 防御 16 · 智力 28 · 魔防 26 · 技巧 10 · 移速 0.8</p>
+<p><b>天赋「圣水庇护」</b>驻守或停留时，3 格内友军每 3 秒回复 3% 最大生命。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>圣水洗礼</td><td>5 秒</td><td>友方单体回复（智力 ×4.5），驱散 1 个负面状态</td></tr>
+<tr><td>祝福</td><td>12 秒</td><td>3 格内友军攻击、防御各 +15%，持续 10 秒</td></tr>
+<tr><td><span class="t-ult">复活之泉</span></td><td>怒气 100</td><td>复活 3 格内 1 队阵亡兵种（智力 ×5 生命）</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_09.png" width="48" alt=""> 阿兰 Alain · 斥候 <span class="tag t-sup">SR</span></h4>
+<p>吟游诗人兼斥候，「别被我的琴声骗了，我的刀比我的歌利索。」</p>
+<p><b>属性（1 级）</b>生命 85 · 攻击 24 · 防御 8 · 智力 16 · 魔防 14 · 技巧 26 · 移速 1.5</p>
+<p><b>天赋「影行者」</b>突袭战中不触发警戒；出击后首次攻击必定暴击。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>瞬移刺杀</td><td>8 秒</td><td>瞬移至 3 格内敌方身后，伤害（智力 ×2.5 + 技巧 ×1.5）</td></tr>
+<tr><td>烟雾弹</td><td>14 秒</td><td>3×3 区域烟雾 6 秒，敌方命中率 -40%</td></tr>
+<tr><td><span class="t-ult">疾风步</span></td><td>怒气 100</td><td>自身移速 +60%、闪避 +30%，持续 8 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_10.png" width="48" alt=""> 克洛德 Claude · 学者 <span class="tag t-sup">SR</span></h4>
+<p>布尔日大学的年轻学者，「知识若不能守护众生，便毫无意义。」</p>
+<p><b>属性（1 级）</b>生命 95 · 攻击 10 · 防御 15 · 智力 25 · 魔防 22 · 技巧 14 · 移速 0.7</p>
+<p><b>天赋「工程头脑」</b>防守战中，据点与城门耐久每秒回复 +0.5%；6★ 技能冷却 -15%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>建筑修复</td><td>8 秒</td><td>修复 3 格内己方据点与城门（智力 ×5）</td></tr>
+<tr><td>召唤石像</td><td>16 秒</td><td>召唤 1 个石像鬼（高防低攻），存在 25 秒</td></tr>
+<tr><td><span class="t-ult">地震</span></td><td>怒气 100</td><td>4×4 区域伤害（智力 ×3），对建筑 ×3，敌方震倒 2 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_11.png" width="48" alt=""> 奥黛特 Odette · 暗影祭司 <span class="tag t-ult">SSR</span></h4>
+<p>堕入暗焰的前修女，「他们用信仰杀人，那我就用火焰烧尽他们的谎言。」</p>
+<p><b>属性（1 级）</b>生命 105 · 攻击 12 · 防御 14 · 智力 32 · 魔防 18 · 技巧 16 · 移速 0.9</p>
+<p><b>天赋「暗焰之心」</b>对受负面状态影响的敌方，技能伤害额外 +25%。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>暗焰弹</td><td>5 秒</td><td>单体（智力 ×4），灼烧 3 秒，射程 4 格</td></tr>
+<tr><td>恐惧之焰</td><td>14 秒</td><td>3×3 区域（智力 ×2.5），敌方恐慌 4 秒（攻击 -25%）</td></tr>
+<tr><td><span class="t-ult">地狱火</span></td><td>怒气 100</td><td>以自身为中心 5 格半径（智力 ×3.5），附恐慌 5 秒</td></tr></table></div>
+<div class="card"><h4><img src="assets/avatar/human/Avatars_12.png" width="48" alt=""> 菲利普 Philippe · 统帅 <span class="tag t-ult">SSR</span></h4>
+<p>被流放的法兰西老将，「我守了一辈子法兰西，不会在最后关头缺席。」通关后解锁。</p>
+<p><b>属性（1 级）</b>生命 160 · 攻击 20 · 防御 28 · 智力 18 · 魔防 16 · 技巧 18 · 移速 0.9</p>
+<p><b>天赋「老兵号令」</b>出击后，4 格内友方兵种移速 +20%、攻击 +10%，持续全场。</p>
+<table><tr><th>技能</th><th>冷却 / 怒气</th><th>效果</th></tr>
+<tr><td>战鼓激励</td><td>8 秒</td><td>4 格内友军攻击 +20%，持续 10 秒</td></tr>
+<tr><td>急行军</td><td>14 秒</td><td>3 格内友军移速 +50%，持续 8 秒</td></tr>
+<tr><td><span class="t-ult">全军出击</span></td><td>怒气 100</td><td>全场友军路线立即生效并强行军，攻击 +15%，持续 12 秒</td></tr></table></div>
+</div>
+<div class="note"><b>改动说明：</b>阿兰、克洛德、菲利普的天赋和终极技按新玩法做了适配（旧版依赖驻守、建筑和手动出击），其余数值沿用旧版。天赋里的「出击后」指战斗开始、队伍沿路线离开集结点之后。头像文件对应关系待开发时按 <code>assets/avatar/human</code> 实际人物核对。</div>
+
+<h2><span class="n">04</span>成长曲线与星级</h2>
+<h3>等级与经验</h3>
+<table>
+<tr><th>等级</th><th>1→2</th><th>2→3</th><th>3→4</th><th>4→5</th><th>5→6</th><th>6→7</th><th>7→8</th><th>8→9</th><th>9→10</th></tr>
+<tr><td>所需经验</td><td>50</td><td>100</td><td>180</td><td>280</td><td>420</td><td>600</td><td>900</td><td>1300</td><td>1800</td></tr>
+</table>
+<p>击杀经验：初级兵种 10、中级 25、高级 50、敌方英雄 200。英雄阵亡后，本关后续经验由存活英雄平分。等级上限 10。</p>
+<h3>星级突破</h3>
+<table>
+<tr><th>星级</th><th>属性加成</th><th>附加效果</th></tr>
+<tr><td>1★</td><td>基础</td><td>天赋削弱版</td></tr>
+<tr><td>2★</td><td>+10%</td><td>天赋小幅提升</td></tr>
+<tr><td>3★</td><td>+20%</td><td>天赋完整解锁</td></tr>
+<tr><td>4★</td><td>+35%</td><td>主动技冷却 -10%</td></tr>
+<tr><td>5★</td><td>+50%</td><td>技能效果 +15%</td></tr>
+<tr><td>6★</td><td>+70%</td><td>解锁专属强化（SSR）</td></tr>
+</table>
+<p style="color:var(--mute);font-size:13px">各英雄的成长系数（每级属性增量）沿用 <code>song/data/heroes/*.json</code>，将在「兵种与数值」页统一给出战力曲线。</p>
+<div class="foot">《火焰之诗：王国崛起》重制版设计文档 · 英雄与技能</div>
+</div>
+</body>
+</html>
