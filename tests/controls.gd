@@ -12,13 +12,29 @@ func check(ok,description):
 		failed=true
 	else: print("PASS: ",description)
 
-func mouse(p,button=MOUSE_BUTTON_LEFT):
+func button_event(p,button,down,ctrl=false,shift=false):
+	var e=InputEventMouseButton.new()
+	e.position=p
+	e.button_index=button
+	e.pressed=down
+	e.ctrl_pressed=ctrl
+	e.shift_pressed=shift
+	scene._input(e)
+
+func move_mouse(p):
+	var e=InputEventMouseMotion.new()
+	e.relative=p-scene.pointer
+	e.position=p
+	scene._input(e)
+
+func mouse(p,button=MOUSE_BUTTON_LEFT,ctrl=false,shift=false):
 	for down in [true,false]:
-		var e=InputEventMouseButton.new()
-		e.position=p
-		e.button_index=button
-		e.pressed=down
-		scene._input(e)
+		button_event(p,button,down,ctrl,shift)
+
+func drag_mouse(start,end,button=MOUSE_BUTTON_LEFT):
+	button_event(start,button,true)
+	move_mouse(end)
+	button_event(end,button,false)
 
 func key(k):
 	var e=InputEventKey.new()
@@ -82,6 +98,7 @@ func run():
 	key(KEY_HOME)
 	await snapshot("overview")
 	await route_controls()
+	await mouse_controls()
 	scene.reset()
 	key(KEY_HOME)
 	await snapshot("route_reset")
@@ -114,7 +131,10 @@ func run():
 	check(scene.mode==1 and sim.heroes[0].ordered and not sim.group_units(0,2)[0].ordered,"hero command")
 	mouse(scene.to_global(sim.group_units(0,2)[0].pos))
 	mouse(scene.to_global(Vector2(1340,300)),MOUSE_BUTTON_RIGHT)
-	check(scene.mode==2 and sim.group_units(0,2).all(func(u):return u.ordered),"soldier command")
+	check(scene.mode==2 and scene.selected().size()==1 and sim.group_units(0,2).filter(func(u):return u.ordered).size()==1,"single soldier command")
+	key(KEY_TAB)
+	mouse(scene.to_global(Vector2(1400,399)),MOUSE_BUTTON_RIGHT,true)
+	check(scene.selected().size()==4 and sim.group_units(0,2).all(func(u):return u.ordered),"soldier group command")
 	key(KEY_2)
 	mouse(scene.to_global(Vector2(1200,852)),MOUSE_BUTTON_RIGHT)
 	check(sim.group_units(1,0).all(func(u):return u.lane==1),"squad routing")
@@ -194,29 +214,98 @@ func route_controls():
 	var first=game.heroes[0]
 	mouse(scene.to_global(first.pos))
 	for p in [Vector2(985,235),Vector2(1200,300),Vector2(1430,386),Vector2(1640,290)]:
-		mouse(scene.to_global(p))
+		mouse(scene.to_global(p),MOUSE_BUTTON_RIGHT)
 	check(first.road.size()==4 and first.road[0].distance_to(Vector2(985,235))<1,"four map clicks retained in order")
 	check(game.group_units(0,2).all(func(u):return u.road.is_empty()),"hero-only routing")
 	mouse(Vector2(224,735))
-	for p in [Vector2(942,496),Vector2(1200,576),Vector2(1410,612)]:mouse(scene.to_global(p))
+	for p in [Vector2(942,496),Vector2(1200,576),Vector2(1410,612)]:mouse(scene.to_global(p),MOUSE_BUTTON_RIGHT)
 	check(game.group_units(1,0).all(func(u):return u.road.size()==3),"portrait selects whole squad for multi-point routing")
 	key(KEY_3)
-	for p in [Vector2(1040,767),Vector2(1200,852),Vector2(1480,737)]:mouse(scene.to_global(p))
+	for p in [Vector2(1040,767),Vector2(1200,852),Vector2(1480,737)]:mouse(scene.to_global(p),MOUSE_BUTTON_RIGHT)
 	game.ai()
 	check(scene.visible_routes().size()==3 and scene.visible_routes().all(func(u):return u.hero and u.team==0),"three friendly hero paths and no enemy route")
 	await snapshot("routes")
 	mouse(Vector2(60,155))
 	check(game.heroes[2].road.is_empty() and first.road.size()==4 and game.heroes[1].road.size()==3,"stop selected only")
 	key(KEY_1)
-	mouse(scene.to_global(Vector2(910,474)),MOUSE_BUTTON_RIGHT)
-	check(first.road.size()==1 and first.road[0].distance_to(Vector2(910,474))<1,"right click replaces queue")
+	mouse(scene.to_global(Vector2(910,474)),MOUSE_BUTTON_RIGHT,true)
+	check(first.road.size()==1 and first.road[0].distance_to(Vector2(910,474))<1,"Ctrl + right click replaces queue")
+	key(KEY_F)
 	key(KEY_F)
 	key(KEY_SPACE)
-	mouse(scene.to_global(Vector2(1010,300)))
-	mouse(scene.to_global(Vector2(1300,300)))
+	mouse(scene.to_global(Vector2(1010,300)),MOUSE_BUTTON_RIGHT)
+	mouse(scene.to_global(Vector2(1300,300)),MOUSE_BUTTON_RIGHT)
 	check(first.road.size()==2 and first.queued,"first click overrides automatic order, next click appends")
 	var enemy_order=game.commander.road.duplicate()
 	mouse(Vector2(170,157))
 	check(game.group_units(-1,0).all(func(u):return u.hold and u.road.is_empty() and u.plan.is_empty() and u.focus<0 and u.march==0),"global cancel clears all orders in pause")
 	check(not enemy_order.is_empty() and game.commander.road==enemy_order and scene.visible_routes().is_empty(),"cancel does not change enemy orders")
 	await snapshot("stopped")
+
+func mouse_controls():
+	scene.reset()
+	await RenderingServer.frame_post_draw
+	var game=scene.sim
+	var first=game.heroes[0]
+	var a=scene.to_global(first.pos)
+	var view=scene.view
+	var offset=Vector2(-90,76)
+	key(KEY_2)
+	drag_mouse(a,a+offset)
+	check(scene.view.is_equal_approx(view-offset/scene.zoom) and scene.group==1,"pan from a hero without selecting or issuing orders")
+	drag_mouse(a+offset,a)
+	check(scene.view.is_equal_approx(view),"pan back in both axes at current zoom")
+	mouse(Vector2(400,360))
+	check(game.group_units(-1,0).all(func(u):return not u.ordered),"left click on terrain gives no order")
+	drag_mouse(a,a+Vector2(2,1))
+	check(scene.selected()==[first],"small pointer jitter still selects")
+	mouse(scene.to_global(Vector2(1690,790)),MOUSE_BUTTON_RIGHT)
+	check(first.queued and first.road.size()==1 and first.lane==0,"one click auto-routes across the river")
+	var previous=first.road.duplicate()
+	var bends=[Vector2(970,456),Vector2(985,620),Vector2(1070,300),Vector2(1330,300),Vector2(1425,435),Vector2(1620,400)]
+	button_event(a,MOUSE_BUTTON_RIGHT,true)
+	var start=first.pos
+	for point in bends:
+		for i in 20:move_mouse(scene.to_global(start.lerp(point,(i+1)/20.0)))
+		start=point
+	await snapshot("route_preview")
+	check(first.road==previous and scene.view.is_equal_approx(view),"preview does not commit or pan")
+	button_event(scene.to_global(bends.back()),MOUSE_BUTTON_RIGHT,false)
+	var ok=first.road.size()==bends.size()
+	for i in mini(first.road.size(),bends.size()):ok=ok and first.road[i].distance_to(bends[i])<12
+	check(ok and first.queued and first.march==0,"freehand attack route retains all bends and exact destination")
+	mouse(scene.to_global(Vector2(1740,508)),MOUSE_BUTTON_RIGHT)
+	check(first.road.size()==bends.size()+1,"right click extends a drawn route")
+	await snapshot("drawn_route")
+	previous=first.road.duplicate()
+	button_event(a,MOUSE_BUTTON_RIGHT,true)
+	move_mouse(a+Vector2(90,46))
+	key(KEY_ESCAPE)
+	button_event(a+Vector2(90,46),MOUSE_BUTTON_RIGHT,false)
+	drag_mouse(a,Vector2(900,730),MOUSE_BUTTON_RIGHT)
+	mouse(scene.hud.buttons["start"].get_center(),MOUSE_BUTTON_RIGHT)
+	check(first.road==previous and scene.menu=="" and not game.started,"cancel, HUD release and right click on buttons are safe")
+	mouse(scene.to_global(game.towers[1][1].pos),MOUSE_BUTTON_RIGHT,true)
+	check(first.road.size()==1 and first.focus==game.towers[1][1].id,"direct enemy targeting")
+	mouse(a+Vector2(88,80),MOUSE_BUTTON_RIGHT,false,true)
+	check(first.march>1 and not first.queued,"shift right click still force marches")
+	var riders=game.group_units(3,0)
+	mouse(scene.to_global(riders[1].pos))
+	mouse(scene.to_global(Vector2(880,675)),MOUSE_BUTTON_RIGHT)
+	check(scene.selected()==[riders[1]] and riders[1].ordered and not riders[0].ordered,"individual cavalry routing")
+	key(KEY_1)
+	game.started=true
+	key(KEY_W)
+	drag_mouse(a,a+Vector2(-25,-30))
+	check(scene.aiming==1 and first.casting==0,"panning does not cast spells")
+	previous=first.road.duplicate()
+	mouse(a,MOUSE_BUTTON_RIGHT)
+	check(scene.aiming<0 and first.road==previous,"right click cancels aiming without ordering movement")
+	a=scene.to_global(first.pos)
+	mouse(a)
+	button_event(a,MOUSE_BUTTON_RIGHT,true)
+	for tick in 16:game.update_unit(first,0.05)
+	var end=scene.to_global(Vector2(1010,491))
+	move_mouse(end)
+	button_event(end,MOUSE_BUTTON_RIGHT,false)
+	check(first.pos.distance_to(scene.world_at(a))>36 and first.road.size()==1 and first.road.front().distance_to(Vector2(1010,491))<1,"a moving hero never doubles back to the start of a stroke")

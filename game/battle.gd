@@ -12,8 +12,15 @@ var hud=Hud.new()
 var group=0
 var mode=0
 var all_selected=false
+var individual=null
+const DRAG_THRESHOLD=6.0
+var held_button=MOUSE_BUTTON_NONE
 var drag=[]
 var origin=Vector2.ZERO
+var pan_last=Vector2.ZERO
+var force_march=false
+var replace_route=false
+var stroke_from_unit=false
 var pointer=Vector2.ZERO
 var aiming=-1
 var aiming_time=0.0
@@ -38,8 +45,6 @@ var zoom=0.78
 var panning=false
 var mini_drag=false
 var following=false
-var origin_ui=false
-var selected_on_press=false
 
 func camera(pos):
 	var half=Vector2(720,291)/zoom
@@ -60,6 +65,7 @@ func mini_target(p):
 	return ((p-MINI.position)/MINI.size).clamp(Vector2.ZERO,Vector2.ONE)*Game.WORLD
 
 func leader_pos():
+	if sim.alive(individual):return individual.pos
 	if group<3:return sim.heroes[group].pos
 	var riders=sim.group_units(3,0)
 	return riders[0].pos if not riders.is_empty() else Game.HOME
@@ -114,15 +120,14 @@ func reset():
 	dialogue=0
 	spoken=0
 	following=false
-	mini_drag=false
-	panning=false
+	cancel_gesture()
 	zoom=0.78
 	camera(Vector2(1030,576))
 	sim=Game.new()
 	group=0
 	mode=0
 	all_selected=false
-	drag=[]
+	individual=null
 	paused=0
 	menu=""
 	aiming=-1
@@ -132,14 +137,20 @@ func reset():
 	anim=0
 
 func selected():
+	if individual!=null:return [individual] if sim.alive(individual) else []
 	return sim.group_units(-1 if all_selected else group,mode)
 
-func select(g,new_mode=0):
+func is_selected(u):
+	if individual!=null:return individual==u
+	return u.team==0 and (all_selected or u.group==group) and mode!=(2 if u.hero else 1)
+
+func select(g,new_mode=0,unit=null):
 	group=g
 	mode=new_mode
+	individual=unit
 	aiming=-1
 	all_selected=false
-	drag=[]
+	cancel_gesture()
 	menu=""
 	sound.play("click")
 
@@ -164,7 +175,7 @@ func pause_game():
 		paused=15.0
 		aiming=-1
 		menu=""
-		drag=[]
+		cancel_gesture()
 
 func skill(k):
 	if group==3:
@@ -184,42 +195,35 @@ func skill(k):
 		aiming=-1 if aiming==k else k
 		aiming_time=0.0
 
-func order(path,force=false):
+func command_route(path,replace=false,force=false):
 	var list=selected()
 	if list.is_empty():
 		sim.tell("当前没有可指挥的单位")
 		return
 	var p=path.back()
-	var enemy=sim.near(p,1,57)
-	if enemy!=null and not force:
+	var enemy=null if force else sim.near(p,1,36)
+	if enemy!=null:
 		if enemy.kind==5 and sim.alive(sim.towers[1][0]) and sim.alive(sim.towers[1][1]):
 			sim.tell("红方主堡受保护，请先摧毁任意一座敌塔")
 			enemy=sim.towers[1][sim.nearest_lane(list.front().pos.y)]
 		path[-1]=enemy.pos
 	else:
 		path[-1]=sim.legal(p)
-		enemy=null
-	sim.order(list,path,enemy.id if enemy!=null else -1,force)
+	if force:
+		sim.order(list,path,-1,true)
+	else:
+		for i in path.size():
+			sim.append_point(list,path[i],enemy if i==path.size()-1 else null,replace and i==0)
 	marker={pos=path.back(),t=1.0,attack=enemy!=null}
 	sound.play("click")
 
 func stop_march(everyone):
 	sim.stop_orders(sim.group_units(-1,0) if everyone else selected())
-	drag=[]
+	cancel_gesture()
 	marker=null
 	menu=""
 	aiming=-1
 	sim.tell("全军已停止行军" if everyone else "所选部队已停止行军",1.7)
-
-func add_waypoint(p):
-	var list=selected()
-	if list.is_empty():
-		sim.tell("当前没有可指挥的单位")
-		return
-	var point=sim.legal(p)
-	sim.append_point(list,point)
-	marker={pos=point,t=0.42,attack=false}
-	sound.play("click")
 
 func action(key):
 	sound.play("click")
@@ -264,10 +268,15 @@ func action(key):
 	elif key=="music":sound.music_enabled=not sound.music_enabled
 	elif key=="pause":pause_game()
 	elif key=="all":
+		individual=null
 		all_selected=not all_selected
 		mode=0
 		aiming=-1
-	elif key=="mode":mode=0 if group==3 and not all_selected else (mode+1)%3
+	elif key=="mode":
+		if individual!=null:
+			individual=null
+			mode=0 if group==3 else 2
+		else:mode=0 if group==3 and not all_selected else (mode+1)%3
 	elif key=="supply":
 		if not sim.started or paused>0:sim.tell("战斗进行时可召唤援军")
 		elif group==3:
@@ -283,12 +292,14 @@ func action(key):
 	elif key.begins_with("skill"):skill(int(key[-1]))
 
 func hotkey(k):
+	if held_button!=MOUSE_BUTTON_NONE:
+		cancel_gesture()
+		if k==KEY_ESCAPE:return
 	if k==KEY_ESCAPE:
 		if menu!="":menu=""
 		elif aiming>=0:aiming=-1
 		elif paused>0:paused=0
 		elif not sim.outcome:menu="help"
-		drag=[]
 		return
 	if sim.outcome:
 		if k==KEY_ENTER:reset()
@@ -328,79 +339,132 @@ func _input(ev):
 			if key!="":action(key)
 			elif screen=="story":next_line()
 		return
-	var on_map=pointer.y>74 and pointer.y<654
-	var world=world_at(pointer)
-	var movable=not sim.outcome and menu!="help"
 	if ev is InputEventMouseMotion:
-		if panning and movable:camera(view-ev.relative/zoom)
-		elif mini_drag and movable:camera(mini_target(pointer))
-		elif not drag.is_empty() and on_map and world.distance_to(drag.back())>13:drag.append(world)
+		move_pointer()
 		return
-	if ev.button_index==MOUSE_BUTTON_MIDDLE:
-		panning=ev.pressed and movable and on_map
-		following=false
-		return
+	var movable=not sim.outcome and menu!="help"
 	if ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		if ev.pressed and on_map and movable:zoom_at(pointer,1.16 if ev.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/1.16)
+		if ev.pressed and held_button==MOUSE_BUTTON_NONE and battlefield_at(pointer) and movable:
+			zoom_at(pointer,1.16 if ev.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/1.16)
 		return
-	if ev.button_index not in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:return
-	if not ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT:mini_drag=false
-	if ev.pressed:
-		drag=[]
-		if ev.button_index==MOUSE_BUTTON_RIGHT and (aiming>=0 or menu!=""):
-			aiming=-1
-			menu=""
-			return
-		var key=hud.at(pointer)
-		if key!="":
+	if ev.button_index not in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]:return
+	if not ev.pressed:
+		if held_button==ev.button_index:
+			move_pointer()
+			finish_gesture()
+		return
+	if held_button!=MOUSE_BUTTON_NONE:
+		cancel_gesture()
+		return
+	if ev.button_index==MOUSE_BUTTON_RIGHT and (aiming>=0 or menu!=""):
+		aiming=-1
+		menu=""
+		return
+	var key=hud.at(pointer)
+	if key!="":
+		if ev.button_index==MOUSE_BUTTON_LEFT:
 			action(key)
-			if key.begins_with("hero"):
-				if ev.double_click:focus_hero()
-				else:
-					origin=pointer
-					origin_ui=true
-					drag=[leader_pos()]
-			return
-		if not movable:return
-		if MINI.has_point(pointer):
-			if ev.button_index==MOUSE_BUTTON_LEFT:
-				mini_drag=true
-				following=false
-				camera(mini_target(pointer))
-			else:order([mini_target(pointer)],ev.shift_pressed)
-			return
-		if menu=="supply":menu=""
-		if not on_map:return
-		if aiming>=0:
-			if sim.cast(group,aiming,world):aiming=-1
-			return
-		if ev.button_index==MOUSE_BUTTON_RIGHT:
-			order([world],ev.shift_pressed)
-			return
-		var ally=sim.near(world,0,36,false)
-		selected_on_press=ally!=null
-		if ally!=null:select(ally.group,0 if ally.kind==Game.CAV else (1 if ally.hero else 2))
-		origin=pointer
-		origin_ui=false
-		drag=[world]
-	elif not drag.is_empty() and ev.button_index==MOUSE_BUTTON_LEFT:
-		if on_map and not MINI.has_point(pointer) and hud.at(pointer)=="":
-			var path=[]
-			if drag.size()>6:
-				for frac in [0.35,0.7]:
-					path.append(sim.legal(drag[int(drag.size()*frac)]))
-			if origin_ui or pointer.distance_to(origin)>12 or ev.shift_pressed:
-				path.append(world)
-				order(path,ev.shift_pressed)
-			elif not selected_on_press:
-				add_waypoint(world)
-		drag=[]
+			if key.begins_with("hero") and ev.double_click:focus_hero()
+		return
+	if not movable:return
+	if MINI.has_point(pointer):
+		if ev.button_index==MOUSE_BUTTON_LEFT:
+			held_button=MOUSE_BUTTON_LEFT
+			mini_drag=true
+			following=false
+			camera(mini_target(pointer))
+		elif ev.button_index==MOUSE_BUTTON_RIGHT:
+			command_route([mini_target(pointer)],ev.ctrl_pressed,ev.shift_pressed)
+		return
+	if menu=="supply":menu=""
+	if not battlefield_at(pointer):return
+	held_button=ev.button_index
+	origin=pointer
+	pan_last=pointer
+	if held_button==MOUSE_BUTTON_RIGHT:
+		drag=[world_at(pointer)]
+		# The unit can advance while the player is drawing. Never send it back
+		# to the position it occupied when the button was pressed.
+		stroke_from_unit=selected().any(func(u):return u.pos.distance_to(drag[0])<36)
+		force_march=ev.shift_pressed
+		replace_route=ev.ctrl_pressed
+	elif held_button==MOUSE_BUTTON_MIDDLE:
+		panning=true
+		following=false
+
+func battlefield_at(p):
+	return p.x>=0 and p.x<1440 and p.y>74 and p.y<654 and not MINI.has_point(p) and hud.at(p)==""
+
+func move_pointer():
+	if held_button==MOUSE_BUTTON_NONE:return
+	if mini_drag:
+		camera(mini_target(pointer))
+	elif held_button==MOUSE_BUTTON_RIGHT:
+		var world=world_at(pointer)
+		if battlefield_at(pointer) and world.distance_to(drag.back())*zoom>=DRAG_THRESHOLD:
+			drag.append(world)
+	elif panning or pointer.distance_to(origin)>=DRAG_THRESHOLD:
+		panning=true
+		following=false
+		camera(view+(pan_last-pointer)/zoom)
+		pan_last=pointer
+
+func finish_gesture():
+	if not panning and not mini_drag and battlefield_at(pointer) and not sim.outcome and menu!="help":
+		var world=world_at(pointer)
+		if held_button==MOUSE_BUTTON_LEFT:
+			# Wait for release so a pan can start on a unit or during spell targeting.
+			if aiming>=0:
+				if sim.cast(group,aiming,world):aiming=-1
+			else:
+				var ally=sim.near(world,0,36,false)
+				if ally!=null:select(ally.group,1 if ally.hero else 2,null if ally.hero else ally)
+		elif held_button==MOUSE_BUTTON_RIGHT:
+			if drag.size()==1:
+				command_route([world],replace_route,force_march)
+			else:
+				if drag.back()!=world:drag.append(world)
+				var route=stroke_route()
+				command_route(route,true,force_march)
+	cancel_gesture()
+
+func cancel_gesture():
+	held_button=MOUSE_BUTTON_NONE
+	panning=false
+	mini_drag=false
+	drag=[]
+
+# Simplify the stroke in screen pixels. Keep significant bends and the exact
+# release point regardless of mouse event rate, zoom level or stroke length.
+func stroke_route():
+	var last=drag.size()-1
+	var keep={0:true,last:true}
+	var parts=[Vector2i(0,last)]
+	while not parts.is_empty():
+		var span=parts.pop_back()
+		var a=drag[span.x]
+		var b=drag[span.y]
+		var farthest=12.0/zoom
+		var corner=-1
+		for i in range(span.x+1,span.y):
+			var projection=a if a==b else Geometry2D.get_closest_point_to_segment(drag[i],a,b)
+			var distance=drag[i].distance_to(projection)
+			if distance>farthest:
+				farthest=distance
+				corner=i
+		if corner>=0:
+			keep[corner]=true
+			parts.append(Vector2i(span.x,corner))
+			parts.append(Vector2i(corner,span.y))
+	var path=[]
+	for i in drag.size():
+		if not keep.has(i):continue
+		if i==0 and stroke_from_unit:continue
+		path.append(drag[i])
+	return path
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
-		panning=false
-		mini_drag=false
-		drag=[]
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:cancel_gesture()
 
 func _process(delta):
 	var dt=minf(delta,0.1)
@@ -415,7 +479,7 @@ func _process(delta):
 		hud.queue_redraw()
 		return
 	field.visible=true
-	if not sim.outcome and menu!="help":
+	if not sim.outcome and menu!="help" and held_button==MOUSE_BUTTON_NONE:
 		var arrow=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 		if arrow.length()>0:
 			following=false
@@ -445,7 +509,7 @@ func _process(delta):
 				if sim.outcome:
 					menu=""
 					aiming=-1
-					drag=[]
+					cancel_gesture()
 					sound.stop_effects()
 					sound.play("victory" if sim.outcome==1 else "defeat")
 	if not sim.outcome and not sim.cues.is_empty():sound.play_battle(sim.cues,view,zoom)
@@ -460,9 +524,9 @@ func dashed(a,b,c):
 	if a.distance_to(b)>2:draw_dashed_line(a,b,c,3,9,true,true)
 
 func cavalry_guide(cursor):
-	if group!=3 or all_selected or menu!="" or sim.outcome or mini_drag or panning:return
+	if group!=3 or all_selected or menu!="" or sim.outcome or mini_drag or panning or drag.size()>1:return
 	if pointer.y<76 or pointer.y>652 or MINI.has_point(pointer) or hud.at(pointer)!="":return
-	var riders=sim.group_units(3,0)
+	var riders=selected()
 	if riders.is_empty():return
 	var horse=riders[0]
 	var dir=horse.pos.direction_to(cursor)
@@ -488,7 +552,7 @@ func cavalry_guide(cursor):
 
 func draw_unit(u):
 	if u.kind==Game.CAV:
-		Rider.paint(self,u,anim,u.team==0 and (all_selected or group==3) and mode!=1)
+		Rider.paint(self,u,anim,is_selected(u))
 		return
 	var p=u.pos
 	var team=["Blue","Red"][u.team]
@@ -513,7 +577,7 @@ func draw_unit(u):
 	var feet=p+Vector2(0,12 if hero else 9)
 	draw_set_transform(feet,0,Vector2(1,0.44))
 	draw_circle(Vector2.ZERO,30 if hero else 19,Color(0.1,0.15,0.12,0.28))
-	var chosen=u.team==0 and (all_selected or u.group==group) and mode!=(2 if hero else 1)
+	var chosen=is_selected(u)
 	if hero or chosen:
 		ring(Vector2.ZERO,32 if hero else 20,Color("ffe17d") if chosen else col)
 	draw_set_transform(Vector2.ZERO)
@@ -544,18 +608,30 @@ func draw_unit(u):
 
 func visible_routes():
 	var routes=[]
-	for u in sim.heroes:
-		if u.team==0 and sim.alive(u) and not u.road.is_empty():routes.append(u)
-	# Only show a separate soldier path if it differs from its hero's order.
+	# Draw a shared squad plan only once, keeping all independently drawn routes.
 	for g in 4:
-		var hero=sim.heroes[g] if g<3 else null
-		for u in sim.group_units(g,2):
+		var plans=[]
+		for u in sim.group_units(g,0):
 			if u.road.is_empty():continue
-			if sim.alive(hero) and not hero.road.is_empty():
-				if u.plan==hero.plan or (mode!=2 and u.road.back().distance_to(hero.road.back())<170):continue
+			if not u.plan.is_empty():
+				if plans.has(u.plan):continue
+				plans.append(u.plan)
 			routes.append(u)
-			break
 	return routes
+
+# Use the same river entrances as movement, without numbering detours.
+func draw_leg(p,dest,lane,color,width,preview=false):
+	for corner in 5:
+		var q=sim.next_corner(p,lane,dest)
+		if q.distance_to(p)>1:
+			if preview:
+				draw_line(p,q,Color("142439ce"),width+3/zoom,true)
+				draw_line(p,q,color,width,true)
+			else:
+				draw_dashed_line(p,q,Color("112133c9"),width+2.3/zoom,9/zoom,true,true)
+				draw_dashed_line(p,q,color,width,9/zoom,true,true)
+		if q==dest or q==p:break
+		p=q
 
 func draw_routes():
 	var pins=[]
@@ -563,21 +639,14 @@ func draw_routes():
 		var p=u.pos
 		var lane=u.lane
 		var tint=Game.ROUTE_COLORS[u.group]
-		var highlighted=all_selected or u.group==group
+		var highlighted=is_selected(u)
 		var color=Color(tint,1.0 if highlighted else 0.86)
 		var width=(3.8 if highlighted else 2.6)/zoom
 		var points=u.road
 		for i in points.size():
 			var dest=points[i]
 			if i>0 and u.queued:lane=sim.segment_lane(p,dest)
-			# Use the same river entrances as movement, without numbering detours.
-			for corner in 5:
-				var q=sim.next_corner(p,lane,dest)
-				if q.distance_to(p)>1:
-					draw_dashed_line(p,q,Color("112133c9"),width+2.3/zoom,9/zoom,true,true)
-					draw_dashed_line(p,q,color,width,9/zoom,true,true)
-				p=q
-				if p==dest:break
+			draw_leg(p,dest,lane,color,width)
 			p=dest
 			var number=i+1 if u.queued or (u.hero and u.road.size()>1) else 0
 			pins.append({pos=p,number=number,active=highlighted,color=tint})
@@ -588,6 +657,20 @@ func draw_routes():
 		draw_circle(pin.pos,radius/zoom,pin.color)
 		if pin.number:
 			hud.label_at(self,str(pin.number),pin.pos,maxi(10,roundi(15/zoom)),Color("102337"))
+
+func draw_stroke():
+	var list=selected()
+	if list.is_empty():return
+	var points=stroke_route()
+	var previous=list[0].pos
+	var color=Color("ffd064") if not force_march else Color("90e8ff")
+	for raw in points:
+		var point=sim.legal(raw)
+		draw_leg(previous,point,sim.segment_lane(previous,point),color,3/zoom,true)
+		draw_circle(point,5/zoom,Color("142439"))
+		draw_circle(point,3.5/zoom,color)
+		previous=point
+	draw_arc(previous,10/zoom,0,TAU,32,color,2/zoom,true)
 
 func _draw():
 	if screen!="battle":return
@@ -601,7 +684,7 @@ func _draw():
 	hud.world_bar(self,Game.CAMP+Vector2(-44,32),88,absf(sim.capture)/4,Color("65ccff") if sim.capture>0 else Color("ff7167"))
 	hud.label_at(self,"浅滩 · 减速",Vector2(1200,500),17,Color.WHITE,true)
 	draw_routes()
-	if drag.size()>1:draw_polyline(PackedVector2Array(drag),Color("fff5b9"),4,true)
+	if drag.size()>1:draw_stroke()
 	for w in sim.warnings:
 		draw_circle(w.pos,94,Color(1,0,0,0.24))
 		ring(w.pos,94,Color("ff4438"))

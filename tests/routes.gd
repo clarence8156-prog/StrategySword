@@ -11,6 +11,7 @@ func check(ok,label):
 func _init():
 	for i in 3:check_combat(i)
 	check_crossings()
+	check_auto_route()
 	check_squad()
 	quit(1 if failures else 0)
 
@@ -60,6 +61,22 @@ func check_crossings():
 	for i in passed.size():
 		ok=ok and points[i].distance_to(passed[i])<13
 	check(ok,"five points across both bridges in order")
+
+func check_auto_route():
+	var game=Game.new()
+	var h=game.heroes[0]
+	game.units=[h]
+	for trip in [[Vector2(530,480),Vector2(1400,855),1],
+			[Vector2(1580,635),Vector2(970,240),0],
+			[Vector2(1010,560),Vector2(1370,570),2]]:
+		h.pos=trip[0]
+		game.append_point([h],trip[1],null,true)
+		var crossed=-1
+		for tick in 600:
+			game.update_unit(h,0.05)
+			if game.on_river(h.pos):crossed=game.crossing(h.pos.y)
+			if h.road.is_empty():break
+		check(crossed==trip[2] and h.pos.distance_to(trip[1])<13,"auto-route via crossing "+str(trip[2]))
 
 func check_squad():
 	var game=Game.new()

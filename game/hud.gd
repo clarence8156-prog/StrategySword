@@ -168,9 +168,9 @@ func tactical():
 	var half=Vector2(720,291)/scene.zoom
 	var a=map_point(scene.view-half)
 	draw_rect(Rect2(a,map_point(scene.view+half)-a),Color.WHITE,false,1.5)
-	if button("overview",Rect2(1207,206,102,32),"全景  Home",14):hint="滚轮缩放，中键拖动或方向键移动视野"
+	if button("overview",Rect2(1207,206,102,32),"全景  Home",14):hint="滚轮缩放，左键拖动或方向键移动视野"
 	if button("focus",Rect2(1315,206,102,32),"跟随  G" if not scene.following else "跟随中  G",14):hint="双击头像或按 G 跟随，拖动地图解锁"
-	if map.has_point(scene.pointer):hint="左键拖动小地图移动视野，右键直接下令"
+	if map.has_point(scene.pointer):hint="左键移动视野，右键添加路点，Ctrl + 右键改道"
 	var g=scene.group
 	box(Rect2(16,583,486,58),Color("101e2ff5"),Color("987346"),10)
 	for i in 3:
@@ -190,6 +190,7 @@ func tactical():
 	if scene.aiming<0 and scene.menu=="":
 		var status=Game.NAMES[g]+"   ·   "+Game.FORM_NAMES[sim.forms[g]]
 		if scene.all_selected:status="全军  ·  "+(Game.FORM_NAMES[sim.forms[0]] if sim.forms.all(func(n):return n==sim.forms[0]) else "混合阵型")
+		elif scene.individual!=null:status=Game.NAMES[g]+"  ·  "+("单骑" if g==3 else "单兵")
 		box(Rect2(17,92,205,39),Color("112034eb"),EDGE)
 		txt(status,119,111,16,Game.ROUTE_COLORS[g] if not scene.all_selected else GOLD)
 	if button("stop",Rect2(17,140,106,37),"停止所选  S",14):
@@ -198,7 +199,7 @@ func tactical():
 		hint="取消所有我方英雄、士兵和骑兵的行军命令"
 
 func riders_panel():
-	var riders=sim.group_units(3,0)
+	var riders=scene.selected() if scene.individual!=null else sim.group_units(3,0)
 	var progress=0.0
 	for u in riders:progress=maxf(progress,u.run_length/Game.CHARGE_DISTANCE)
 	txt("骑兵队   /   %d 骑"%riders.size(),548,678,18,GOLD,1)
@@ -232,7 +233,7 @@ func bottom():
 		txt("士兵 %d"%sim.group_units(i,2).size() if h.hp>0 else "已阵亡",x+69,746,14,DIM,1)
 		bar(x+12,766,132,9,h.hp/h.cap,Color("70d997"))
 		bar(x+12,779,132,6,h.fury/100,Color("c299ff"))
-		if hover:hint="点击选中整队，左键连续点地追加路点，右键立即改道"
+		if hover:hint="点击选中整队，右键连续点地追加路点，按住右键画新路线"
 	var g=scene.group
 	if g==3:riders_panel()
 	else:
@@ -262,7 +263,8 @@ func bottom():
 	txt("战场指令",964,678,17,GOLD,1)
 	txt("增援点  %d"%sim.points,1417,678,16,GOLD,-1)
 	if button("all",Rect2(963,702,125,40),"A  "+("已选全军" if scene.all_selected else "选择全军"),15,scene.all_selected):hint="全军统一行动，再按 A 切回当前队伍"
-	if button("mode",Rect2(1098,702,129,40),"Tab  "+["整队","仅英雄","仅士兵"][scene.mode],15):hint="点击切换控制对象  ·  整队 / 仅英雄 / 仅士兵"
+	var mode_label="单个单位" if scene.individual!=null else ["整队","仅英雄","仅士兵"][scene.mode]
+	if button("mode",Rect2(1098,702,129,40),"Tab  "+mode_label,15):hint="点击切换控制对象  ·  整队 / 仅英雄 / 仅士兵"
 	if button("supply",Rect2(963,753,264,38),("R   增援 2 骑   −3" if g==3 else "R   请求增援   −2") if sim.reinforce_cd<=0 else "增援冷却   %d 秒"%ceili(sim.reinforce_cd),16):hint="消耗 3 点补充 2 骑" if g==3 else "消耗 2 点，增援 3 名士兵加入当前英雄的小队"
 	if button("start",Rect2(1241,702,178,89),"",20,true):hint="开战时未部署的队伍自动进攻。战斗中再次按 F，全军向敌方主堡推进"
 	txt("全军进攻" if sim.started else "开始战斗",1330,733,23,Color("3c281b"))
@@ -291,11 +293,11 @@ func modal():
 		txt("双桥攻城战   /   指挥手册",720,171,30,GOLD)
 		var lines=[
 			["目标","4 分钟内破一座红方箭塔，再攻主堡。保护己方主堡和英雄。"],
-			["编队","1 / 2 / 3 选队，Tab 切换英雄或士兵，A 选全军，F 开战或总攻。"],
+			["编队","左键点选单个单位，1 / 2 / 3 选队，Tab 切换，A 全选，F 开战或总攻。"],
 			["骑兵","4 选骑兵，右键敌后。跑满 144 像素穿阵，克步兵，急转或停下重置。"],
 			["阵型","Z 盾墙减伤，X 锋矢快攻，C 散阵防范围伤害。悬停阵型查看数值。"],
-			["行军","左键连续点地追加路点，沿途接战。右键改道，S 停止所选，左上可全停。"],
-			["地图","中键拖动、方向键移动，滚轮缩放。G 跟随，Home 全景。小地图可下令。"],
+			["行军","右键单击自动寻路，连续点击追加路点。按住右键画新路线，沿途接战。"],
+			["地图","左键拖动平移，滚轮缩放，G 跟随，Home 全景。Ctrl + 右键改道，S 停止。"],
 			["补给","走中央浅滩可绕后。占营 4 秒后就地增援，持续占领每 18 秒补 2 点。"],
 			["技能","Q / W 主动技，E 满怒大招。右键取消瞄准，R 召援，避开敌方红圈。"]]
 		for i in lines.size():
@@ -336,6 +338,7 @@ func _draw():
 		txt("增援 "+Game.NAMES[scene.group]+"   ·   每队 2 点",1098,483,17,GOLD)
 		for k in 3:
 			button("hire"+str(k),Rect2(966,506+k*44,265,36),["步兵 ×3    近战突击","枪兵 ×3    前线抗伤","弓兵 ×3    远程支援"][k],16)
+	elif scene.drag.size()>1:banner("松开右键替换路线   ·   Esc 取消绘制")
 	elif hint!="":banner(hint,550)
-	elif not sim.started:banner("左键追加路点   ·   右键改道   ·   F 开战   ·   H 帮助")
+	elif not sim.started:banner("左键拖动地图   ·   右键点地或画路线   ·   F 开战   ·   H 帮助")
 	elif scene.aiming<0:banner("红方援军  %d 秒     ·     已击破  %d     ·     H  帮助"%[ceili(sim.next_wave-sim.elapsed),sim.kills])

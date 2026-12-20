@@ -193,7 +193,20 @@ func segment_lane(from,to):
 	if on_river(to):return crossing(to.y)
 	if on_river(from):return crossing(from.y)
 	if absf(from.y-LANES[2])<=120 and to.distance_to(CAMP)<118:return 2
-	return nearest_lane(from.y)
+	if (from.x-MID)*(to.x-MID)>0:return nearest_lane(from.y)
+	# Estimate travel time over both bridges and the slower ford, in either direction.
+	var start=LEFT if from.x<MID else RIGHT
+	var end=RIGHT if from.x<MID else LEFT
+	var best=INF
+	var lane=0
+	for i in LANES.size():
+		var y=LANES[i]
+		var cost=from.distance_to(Vector2(start,y))+to.distance_to(Vector2(end,y))
+		cost+=(RIGHT-LEFT)/(0.48 if i==2 else 1.0)
+		if cost<best:
+			best=cost
+			lane=i
+	return lane
 
 func stop_orders(list):
 	for u in list:
@@ -211,7 +224,7 @@ func stop_orders(list):
 
 # Preserve the active leg and combat timers when adding a point. The plan
 # holds clicked coordinates, while road contains the individual squad slots.
-func append_point(list,point):
+func append_point(list,point,target=null,replace=false):
 	var p=legal(point)
 	var slots=[0,0,0,0]
 	var shared=[false,false,false,false]
@@ -219,14 +232,14 @@ func append_point(list,point):
 		if u.hero:shared[u.group]=true
 	for u in list:
 		var g=u.group
-		if not u.queued or u.road.is_empty():
+		if replace or not u.queued or u.road.is_empty():
 			u.road=[]
 			u.plan=[]
 			u.lane=segment_lane(u.pos,p)
 		u.queued=true
 		u.hold=false
 		u.ordered=true
-		u.focus=-1
+		u.focus=target.id if target!=null else -1
 		u.march=0.0
 		u.slot=-1
 		if not u.hero and list.size()>1:
@@ -237,11 +250,15 @@ func append_point(list,point):
 		if not u.plan.is_empty() and start.distance_to(p)<6:continue
 		var dir=1 if p.x>=start.x else -1
 		if u.plan.is_empty():u.heading=dir
-		var offset=formation_offset(forms[g],u.slot,dir)
+		var offset=formation_offset(forms[g],u.slot,dir) if target==null else Vector2.ZERO
 		if on_river(p):
 			offset=Vector2(clampf(offset.x,-45,45),clampf(offset.y,-29,29))
 		u.plan.append(p)
 		u.road.append(legal(p+offset))
+		if u.kind==CAV and target!=null and not target.building:
+			var through=legal(p+start.direction_to(p)*134)
+			u.plan.append(through)
+			u.road.append(through)
 
 func finish_leg(u):
 	u.road.pop_front()
@@ -532,7 +549,8 @@ func target_for(u,offensive=false):
 	var score=INF
 	var aggro=u.reach if u.building else maxf(attack_range(u)+25,112)
 	var healing=u.kind==3 and not offensive
-	if u.queued or u.hold:aggro=attack_range(u)
+	var following_route=u.queued and (u.focus<0 or u.road.size()>1)
+	if following_route or u.hold:aggro=attack_range(u)
 	for v in units:
 		if v.hp<=0 or (v.team==u.team)!=healing: continue
 		if healing and (v.hp>=v.cap or v.building): continue
@@ -541,7 +559,7 @@ func target_for(u,offensive=false):
 		var bonus=45 if v.kind==5 else (29 if v.kind==4 else 0)
 		var retaliate=u.attacked_by.get(v.id,0.0)>elapsed
 		var radius=aggro+bonus
-		if not (u.queued or u.hold or u.building) and (retaliate or v.id==u.focus):
+		if not (following_route or u.hold or u.building) and (retaliate or v.id==u.focus):
 			radius=maxf(radius,PURSUIT_LIMIT)
 		if distance>radius:continue
 		if healing and distance>attack_range(u): continue
