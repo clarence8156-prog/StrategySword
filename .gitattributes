@@ -1,0 +1,12 @@
+*.cmd text eol=crlf
+*.gd text eol=lf
+*.uid text eol=lf
+*.import text eol=lf
+*.png binary
+*.gif binary
+*.ttf binary
+*.aseprite binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.zip binary

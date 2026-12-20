@@ -1,0 +1,644 @@
+extends Node2D
+const Game=preload("res://game/siege.gd")
+const Field=preload("res://game/field.gd")
+const Rider=preload("res://game/rider.gd")
+const Jeanne=preload("res://game/jeanne.gd")
+const Sound=preload("res://game/sound.gd")
+const Hud=preload("res://game/hud.gd")
+var sim=Game.new()
+var field=Field.new()
+var sound=Sound.new()
+var hud=Hud.new()
+var group=0
+var mode=0
+var all_selected=false
+var drag=[]
+var origin=Vector2.ZERO
+var pointer=Vector2.ZERO
+var aiming=-1
+var aiming_time=0.0
+var speed=1
+var paused=0.0
+var menu=""
+var anim=0.0
+var clock=0.0
+var marker=null
+
+const Story=preload("res://game/prologue.gd")
+const CENTER=Vector2(720,363)
+const MINI=Rect2(1212,99,200,96)
+var screen="title"
+var title_index=0
+var dialogue=0
+var spoken=0.0
+var auto_read=false
+var intro_clock=0.0
+var view=Vector2(1030,576)
+var zoom=0.78
+var panning=false
+var mini_drag=false
+var following=false
+var origin_ui=false
+var selected_on_press=false
+
+func camera(pos):
+	var half=Vector2(720,291)/zoom
+	view=pos.clamp(half,Game.WORLD-half)
+	scale=Vector2.ONE*zoom
+	position=(CENTER-view*zoom).round()
+
+func world_at(p):
+	return (p-position)/zoom
+
+func zoom_at(p,amount):
+	var anchor=world_at(p)
+	zoom=clampf(zoom*amount,0.6,1.45)
+	camera(anchor+(CENTER-p)/zoom)
+	following=false
+
+func mini_target(p):
+	return ((p-MINI.position)/MINI.size).clamp(Vector2.ZERO,Vector2.ONE)*Game.WORLD
+
+func leader_pos():
+	if group<3:return sim.heroes[group].pos
+	var riders=sim.group_units(3,0)
+	return riders[0].pos if not riders.is_empty() else Game.HOME
+
+func focus_hero():
+	camera(leader_pos())
+	following=true
+
+func next_line():
+	if spoken<Story.LINES[dialogue][1].length():
+		spoken=999 if not auto_read else Story.LINES[dialogue][1].length()
+	elif dialogue+1<Story.LINES.size():
+		dialogue+=1
+		spoken=0
+	else:reset()
+	sound.play("click")
+
+func intro_key(k):
+	if screen=="title":
+		match k:
+			KEY_ENTER,KEY_SPACE:action(Story.ITEMS[title_index])
+			KEY_UP,KEY_DOWN:
+				pointer=Vector2(-1,-1)
+				title_index=posmod(title_index+(1 if k==KEY_DOWN else -1),Story.ITEMS.size())
+				sound.play("click")
+			KEY_F:action("quick")
+			KEY_H:action("guide")
+	elif screen=="guide":
+		if k in [KEY_H,KEY_ESCAPE,KEY_ENTER]:
+			screen="title"
+			title_index=0
+	elif screen=="story":
+		if k in [KEY_ENTER,KEY_SPACE,KEY_RIGHT]:next_line()
+		elif k==KEY_LEFT:action("backline")
+		elif k==KEY_ESCAPE:action("skip")
+
+func _ready():
+	field.z_index=-1
+	add_child(field)
+	add_child(sound)
+	camera(view)
+	hud.top_level=true
+	hud.z_index=10
+	hud.scene=self
+	add_child(hud)
+
+func reset():
+	if screen!="battle":hud.buttons.clear()
+	sound.stop_effects()
+	screen="battle"
+	auto_read=false
+	dialogue=0
+	spoken=0
+	following=false
+	mini_drag=false
+	panning=false
+	zoom=0.78
+	camera(Vector2(1030,576))
+	sim=Game.new()
+	group=0
+	mode=0
+	all_selected=false
+	drag=[]
+	paused=0
+	menu=""
+	aiming=-1
+	marker=null
+	clock=0
+	speed=1
+	anim=0
+
+func selected():
+	return sim.group_units(-1 if all_selected else group,mode)
+
+func select(g,new_mode=0):
+	group=g
+	mode=new_mode
+	aiming=-1
+	all_selected=false
+	drag=[]
+	menu=""
+	sound.play("click")
+
+func start(send_all=false):
+	if sim.outcome: return
+	if not sim.started:
+		sim.started=true
+		sound.play("bell")
+		if send_all: sim.advance(true)
+		sim.tell("战斗开始   ·   先破一座箭塔，再攻主堡")
+	elif send_all:
+		sim.advance()
+		sim.tell("全军进攻！")
+	aiming=-1
+	menu=""
+
+func pause_game():
+	if not sim.started or sim.outcome:return
+	if paused>0:
+		paused=0
+	else:
+		paused=15.0
+		aiming=-1
+		menu=""
+		drag=[]
+
+func skill(k):
+	if group==3:
+		sim.tell("骑兵右键指定冲锋终点，直线加速后可穿阵")
+		return
+	if not sim.started or paused>0:
+		sim.tell("开战后可施法" if not sim.started else "战术暂停时只能下达行军命令")
+		return
+	if not sim.can_cast(group,k):
+		sim.tell("英雄已阵亡" if not sim.alive(sim.heroes[group]) else ("怒气未满" if k==2 else "技能尚未就绪"))
+		return
+	menu=""
+	if sim.is_self(group,k):
+		sim.cast(group,k,Vector2.ZERO)
+		aiming=-1
+	else:
+		aiming=-1 if aiming==k else k
+		aiming_time=0.0
+
+func order(path,force=false):
+	var list=selected()
+	if list.is_empty():
+		sim.tell("当前没有可指挥的单位")
+		return
+	var p=path.back()
+	var enemy=sim.near(p,1,57)
+	if enemy!=null and not force:
+		if enemy.kind==5 and sim.alive(sim.towers[1][0]) and sim.alive(sim.towers[1][1]):
+			sim.tell("红方主堡受保护，请先摧毁任意一座敌塔")
+			enemy=sim.towers[1][sim.nearest_lane(list.front().pos.y)]
+		path[-1]=enemy.pos
+	else:
+		path[-1]=sim.legal(p)
+		enemy=null
+	sim.order(list,path,enemy.id if enemy!=null else -1,force)
+	marker={pos=path.back(),t=1.0,attack=enemy!=null}
+	sound.play("click")
+
+func stop_march(everyone):
+	sim.stop_orders(sim.group_units(-1,0) if everyone else selected())
+	drag=[]
+	marker=null
+	menu=""
+	aiming=-1
+	sim.tell("全军已停止行军" if everyone else "所选部队已停止行军",1.7)
+
+func add_waypoint(p):
+	var list=selected()
+	if list.is_empty():
+		sim.tell("当前没有可指挥的单位")
+		return
+	var point=sim.legal(p)
+	sim.append_point(list,point)
+	marker={pos=point,t=0.42,attack=false}
+	sound.play("click")
+
+func action(key):
+	sound.play("click")
+	if key=="again" or key=="quick" or key=="skip":reset()
+	elif key=="stop":stop_march(false)
+	elif key=="stop_all":stop_march(true)
+	elif key=="story":
+		screen="story"
+		hud.buttons.clear()
+		dialogue=0
+		spoken=0
+		auto_read=false
+	elif key=="nextline":next_line()
+	elif key=="backline":
+		dialogue=maxi(0,dialogue-1)
+		spoken=0
+	elif key=="autoline":
+		auto_read=not auto_read
+		if auto_read:spoken=minf(spoken,Story.LINES[dialogue][1].length())
+	elif key=="guide":screen="guide"
+	elif key=="title":
+		reset()
+		screen="title"
+		title_index=0
+	elif key=="focus":focus_hero()
+	elif key=="overview":
+		following=false
+		zoom=0.60
+		camera(Game.WORLD/2)
+	elif key.begins_with("form"):
+		sim.set_formation(-1 if all_selected else group,int(key[-1]))
+		if all_selected:sim.tell("全军换阵  ·  "+Game.FORM_NAMES[int(key[-1])])
+		aiming=-1
+		menu=""
+	elif key=="close":menu=""
+	elif key=="help":
+		menu="help"
+		aiming=-1
+	elif key=="start":start(true)
+	elif key=="speed":speed=3-speed
+	elif key=="sound":sound.enabled=not sound.enabled
+	elif key=="music":sound.music_enabled=not sound.music_enabled
+	elif key=="pause":pause_game()
+	elif key=="all":
+		all_selected=not all_selected
+		mode=0
+		aiming=-1
+	elif key=="mode":mode=0 if group==3 and not all_selected else (mode+1)%3
+	elif key=="supply":
+		if not sim.started or paused>0:sim.tell("战斗进行时可召唤援军")
+		elif group==3:
+			if not sim.reinforce(3,Game.CAV):sim.tell("骑兵增援需要 3 点，冷却 12 秒")
+		elif sim.reinforce_cd>0 or sim.points<2:sim.tell("增援需要 2 点，冷却 12 秒")
+		else:
+			menu="supply" if menu!="supply" else ""
+			aiming=-1
+	elif key.begins_with("hire"):
+		sim.reinforce(group,int(key[-1]))
+		menu=""
+	elif key.begins_with("hero"):select(int(key[-1]))
+	elif key.begins_with("skill"):skill(int(key[-1]))
+
+func hotkey(k):
+	if k==KEY_ESCAPE:
+		if menu!="":menu=""
+		elif aiming>=0:aiming=-1
+		elif paused>0:paused=0
+		elif not sim.outcome:menu="help"
+		drag=[]
+		return
+	if sim.outcome:
+		if k==KEY_ENTER:reset()
+		return
+	if menu=="help":
+		if k in [KEY_H,KEY_SPACE,KEY_ENTER]:menu=""
+		return
+	if k in [KEY_1,KEY_2,KEY_3,KEY_4]:select(k-KEY_1)
+	elif k in [KEY_Q,KEY_W,KEY_E]:skill([KEY_Q,KEY_W,KEY_E].find(k))
+	elif k==KEY_SPACE:pause_game()
+	elif k in [KEY_F,KEY_ENTER]:start(true)
+	elif k==KEY_A:action("all")
+	elif k in [KEY_Z,KEY_X,KEY_C]:action("form"+str([KEY_Z,KEY_X,KEY_C].find(k)))
+	elif k==KEY_HOME:action("overview")
+	elif k==KEY_G:focus_hero()
+	elif k==KEY_TAB:action("mode")
+	elif k==KEY_R:action("supply")
+	elif k==KEY_H:action("help")
+	elif k==KEY_S:stop_march(false)
+
+func _input(ev):
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode==KEY_B:action("music")
+		elif ev.keycode==KEY_M:action("sound")
+		elif screen!="battle":intro_key(ev.keycode)
+		else:hotkey(ev.keycode)
+		return
+	if not (ev is InputEventMouseMotion or ev is InputEventMouseButton):return
+	pointer=ev.position
+	if screen!="battle":
+		if screen=="title" and ev is InputEventMouseMotion:
+			var hovered=Story.ITEMS.find(hud.at(pointer))
+			title_index=maxi(0,hovered)
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT:
+			# Skip is active immediately, including before the first story draw.
+			var key="skip" if screen=="story" and Story.SKIP_RECT.has_point(pointer) else hud.at(pointer)
+			if key!="":action(key)
+			elif screen=="story":next_line()
+		return
+	var on_map=pointer.y>74 and pointer.y<654
+	var world=world_at(pointer)
+	var movable=not sim.outcome and menu!="help"
+	if ev is InputEventMouseMotion:
+		if panning and movable:camera(view-ev.relative/zoom)
+		elif mini_drag and movable:camera(mini_target(pointer))
+		elif not drag.is_empty() and on_map and world.distance_to(drag.back())>13:drag.append(world)
+		return
+	if ev.button_index==MOUSE_BUTTON_MIDDLE:
+		panning=ev.pressed and movable and on_map
+		following=false
+		return
+	if ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		if ev.pressed and on_map and movable:zoom_at(pointer,1.16 if ev.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/1.16)
+		return
+	if ev.button_index not in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:return
+	if not ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT:mini_drag=false
+	if ev.pressed:
+		drag=[]
+		if ev.button_index==MOUSE_BUTTON_RIGHT and (aiming>=0 or menu!=""):
+			aiming=-1
+			menu=""
+			return
+		var key=hud.at(pointer)
+		if key!="":
+			action(key)
+			if key.begins_with("hero"):
+				if ev.double_click:focus_hero()
+				else:
+					origin=pointer
+					origin_ui=true
+					drag=[leader_pos()]
+			return
+		if not movable:return
+		if MINI.has_point(pointer):
+			if ev.button_index==MOUSE_BUTTON_LEFT:
+				mini_drag=true
+				following=false
+				camera(mini_target(pointer))
+			else:order([mini_target(pointer)],ev.shift_pressed)
+			return
+		if menu=="supply":menu=""
+		if not on_map:return
+		if aiming>=0:
+			if sim.cast(group,aiming,world):aiming=-1
+			return
+		if ev.button_index==MOUSE_BUTTON_RIGHT:
+			order([world],ev.shift_pressed)
+			return
+		var ally=sim.near(world,0,36,false)
+		selected_on_press=ally!=null
+		if ally!=null:select(ally.group,0 if ally.kind==Game.CAV else (1 if ally.hero else 2))
+		origin=pointer
+		origin_ui=false
+		drag=[world]
+	elif not drag.is_empty() and ev.button_index==MOUSE_BUTTON_LEFT:
+		if on_map and not MINI.has_point(pointer) and hud.at(pointer)=="":
+			var path=[]
+			if drag.size()>6:
+				for frac in [0.35,0.7]:
+					path.append(sim.legal(drag[int(drag.size()*frac)]))
+			if origin_ui or pointer.distance_to(origin)>12 or ev.shift_pressed:
+				path.append(world)
+				order(path,ev.shift_pressed)
+			elif not selected_on_press:
+				add_waypoint(world)
+		drag=[]
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		panning=false
+		mini_drag=false
+		drag=[]
+
+func _process(delta):
+	var dt=minf(delta,0.1)
+	intro_clock+=dt
+	sound.update_music(dt,screen,screen=="battle" and sim.started,paused>0 or menu=="help",sim.outcome!=0)
+	if screen!="battle":
+		if screen=="story":
+			spoken+=dt*24.0
+			if auto_read and spoken>=Story.LINES[dialogue][1].length()+50:next_line()
+		field.visible=false
+		queue_redraw()
+		hud.queue_redraw()
+		return
+	field.visible=true
+	if not sim.outcome and menu!="help":
+		var arrow=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+		if arrow.length()>0:
+			following=false
+			camera(view+arrow*780*dt/zoom)
+		if following:
+			if not sim.group_units(group,0).is_empty():camera(view.lerp(leader_pos(),1-exp(-dt*8)))
+			else:following=false
+	if group==3 or not sim.alive(sim.heroes[group]):aiming=-1
+	sim.note_time-=dt
+	if marker!=null:
+		marker.t-=dt
+		if marker.t<=0: marker=null
+	if not sim.outcome and menu!="help":
+		if paused>0: paused=maxf(0,paused-dt)
+		else:
+			if aiming>=0:
+				aiming_time+=dt
+				if aiming_time>10:aiming=-1
+				dt*=0.3
+			else:dt*=speed
+			anim+=dt
+			if sim.started:
+				clock+=dt
+				while clock>=0.05:
+					clock-=0.05
+					sim.step(0.05)
+				if sim.outcome:
+					menu=""
+					aiming=-1
+					drag=[]
+					sound.stop_effects()
+					sound.play("victory" if sim.outcome==1 else "defeat")
+	if not sim.outcome and not sim.cues.is_empty():sound.play_battle(sim.cues,view,zoom)
+	sim.cues.clear()
+	queue_redraw()
+	hud.queue_redraw()
+
+func ring(p,r,c):
+	draw_arc(p,r,0,TAU,48,c,2.5,true)
+
+func dashed(a,b,c):
+	if a.distance_to(b)>2:draw_dashed_line(a,b,c,3,9,true,true)
+
+func cavalry_guide(cursor):
+	if group!=3 or all_selected or menu!="" or sim.outcome or mini_drag or panning:return
+	if pointer.y<76 or pointer.y>652 or MINI.has_point(pointer) or hud.at(pointer)!="":return
+	var riders=sim.group_units(3,0)
+	if riders.is_empty():return
+	var horse=riders[0]
+	var dir=horse.pos.direction_to(cursor)
+	var remain=Game.CHARGE_DISTANCE
+	if horse.run_dir.dot(dir)>=0.5:remain=maxf(0,remain-horse.run_length)
+	var length=horse.pos.distance_to(cursor)
+	if length<35:return
+	var point=horse.pos+dir*minf(length,remain)
+	var ready=length>=remain
+	var color=Color("ffdc79") if ready else Color("ff8d74")
+	draw_line(horse.pos,point,Color("27394d"),5)
+	dashed(horse.pos,point,color)
+	if ready:
+		draw_line(point,point+dir*minf(65,length-remain),color,4)
+	ring(point,8,color)
+	if remain>0:
+		var label_pos=point-Vector2(0,24)
+		for rider in riders:
+			if Rect2(rider.pos-Vector2(80,80),Vector2(160,110)).has_point(label_pos):
+				label_pos=point+Vector2(0,42)
+				break
+		hud.label_at(self,"冲锋距离" if ready else "助跑不足",label_pos,16,color,true)
+
+func draw_unit(u):
+	if u.kind==Game.CAV:
+		Rider.paint(self,u,anim,u.team==0 and (all_selected or group==3) and mode!=1)
+		return
+	var p=u.pos
+	var team=["Blue","Red"][u.team]
+	var col=Color("6acbff") if not u.team else Color("ff8066")
+	var tint=Color(2.0,1.6,1.4) if u.flash>0 else Color.WHITE
+	if u.slow>0:tint=Color(0.5,0.83,1.4)
+	if u.building:
+		if u.hp<=0:
+			for i in 4:field.sprite(self,"Terrain/Decorations/Rocks/Rock"+str(i+1),p+Vector2(24*i-39,0),1.25)
+			field.sprite(self,"Particle FX/Fire_02",p-Vector2(0,31),1.2,64,int(anim*10))
+			return
+		var tower=u.kind==4
+		var scale_b=0.68 if tower else 0.76
+		field.sprite(self,"Buildings/"+team+" Buildings/"+Game.TYPES[u.kind],p-Vector2(0,45 if tower else 48),scale_b,0,0,false,tint)
+		if u.hp<u.cap*0.55:
+			field.sprite(self,"Particle FX/Fire_03",p-Vector2(0,80),1.44,64,int(anim*10))
+		if tower:
+			hud.world_bar(self,p+Vector2(-38,29),76,u.hp/u.cap,col)
+		return
+	var hero=u.hero
+	var is_jeanne=Jeanne.is_jeanne(u)
+	var feet=p+Vector2(0,12 if hero else 9)
+	draw_set_transform(feet,0,Vector2(1,0.44))
+	draw_circle(Vector2.ZERO,30 if hero else 19,Color(0.1,0.15,0.12,0.28))
+	var chosen=u.team==0 and (all_selected or u.group==group) and mode!=(2 if hero else 1)
+	if hero or chosen:
+		ring(Vector2.ZERO,32 if hero else 20,Color("ffe17d") if chosen else col)
+	draw_set_transform(Vector2.ZERO)
+	if is_jeanne:
+		Jeanne.paint(self,u,anim,feet,tint)
+	else:
+		var role=Game.TYPES[u.kind]
+		var path="Units/"+team+" Units/"+role+"/"
+		var state="Run" if u.walk else "Idle"
+		if u.swing>0:state=["Attack1","Right_Attack","Shoot","Heal"][u.kind]
+		path+=state if u.kind==3 else role+"_"+state
+		var size=320 if u.kind==1 else 192
+		var frame=int(anim*10+u.id*3)
+		if u.swing>0:frame=int((0.401-u.swing)*[9,7,19,26][u.kind])
+		var s=0.78 if hero else 0.51
+		field.sprite(self,path,p-Vector2(0,11 if hero else 5),s,size,frame,u.face<0,tint)
+	if u.guard>0 or u.shield>0: ring(p,30,Color("86f3fb"))
+	if u.burn>0: field.sprite(self,"Particle FX/Fire_01",p-Vector2(0,22),0.8,64,int(anim*10))
+	if u.casting>0: ring(p,40-u.casting*20,Color("ffe380"))
+	if hero:
+		var y=57 if u.kind==1 else 48
+		if is_jeanne:y=76
+		var nm=Game.NAMES[u.group] if u.team==0 else "敌将"
+		hud.label_at(self,nm,p-Vector2(0,y+10),15,Color.WHITE,true)
+		hud.world_bar(self,p-Vector2(31,y+3),62,u.hp/u.cap,col)
+	elif u.hp<u.cap:
+		hud.world_bar(self,p-Vector2(15,32),30,u.hp/u.cap,col)
+
+func visible_routes():
+	var routes=[]
+	for u in sim.heroes:
+		if u.team==0 and sim.alive(u) and not u.road.is_empty():routes.append(u)
+	# Only show a separate soldier path if it differs from its hero's order.
+	for g in 4:
+		var hero=sim.heroes[g] if g<3 else null
+		for u in sim.group_units(g,2):
+			if u.road.is_empty():continue
+			if sim.alive(hero) and not hero.road.is_empty():
+				if u.plan==hero.plan or (mode!=2 and u.road.back().distance_to(hero.road.back())<170):continue
+			routes.append(u)
+			break
+	return routes
+
+func draw_routes():
+	var pins=[]
+	for u in visible_routes():
+		var p=u.pos
+		var lane=u.lane
+		var tint=Game.ROUTE_COLORS[u.group]
+		var highlighted=all_selected or u.group==group
+		var color=Color(tint,1.0 if highlighted else 0.86)
+		var width=(3.8 if highlighted else 2.6)/zoom
+		var points=u.road
+		for i in points.size():
+			var dest=points[i]
+			if i>0 and u.queued:lane=sim.segment_lane(p,dest)
+			# Use the same river entrances as movement, without numbering detours.
+			for corner in 5:
+				var q=sim.next_corner(p,lane,dest)
+				if q.distance_to(p)>1:
+					draw_dashed_line(p,q,Color("112133c9"),width+2.3/zoom,9/zoom,true,true)
+					draw_dashed_line(p,q,color,width,9/zoom,true,true)
+				p=q
+				if p==dest:break
+			p=dest
+			var number=i+1 if u.queued or (u.hero and u.road.size()>1) else 0
+			pins.append({pos=p,number=number,active=highlighted,color=tint})
+	for pin in pins:
+		var radius=12.5 if pin.active else 11.5
+		if not pin.number:radius=4
+		draw_circle(pin.pos,(radius+1.8)/zoom,Color("142439"))
+		draw_circle(pin.pos,radius/zoom,pin.color)
+		if pin.number:
+			hud.label_at(self,str(pin.number),pin.pos,maxi(10,roundi(15/zoom)),Color("102337"))
+
+func _draw():
+	if screen!="battle":return
+	var cursor=world_at(pointer)
+	field.details(self,anim)
+	var camp_color=Color("65ccff") if sim.owner==1 else (Color("ff7167") if sim.owner==-1 else Color("ffe5a3"))
+	draw_circle(Game.CAMP,118,Color(camp_color,0.15))
+	ring(Game.CAMP,118,camp_color)
+	field.sprite(self,"Buildings/"+("Blue" if sim.owner==1 else ("Red" if sim.owner==-1 else "Yellow"))+" Buildings/Barracks",Game.CAMP-Vector2(0,44),0.58)
+	hud.label_at(self,["补给营","我方补给营","敌方补给营"][sim.owner],Game.CAMP-Vector2(0,117),19,camp_color,true)
+	hud.world_bar(self,Game.CAMP+Vector2(-44,32),88,absf(sim.capture)/4,Color("65ccff") if sim.capture>0 else Color("ff7167"))
+	hud.label_at(self,"浅滩 · 减速",Vector2(1200,500),17,Color.WHITE,true)
+	draw_routes()
+	if drag.size()>1:draw_polyline(PackedVector2Array(drag),Color("fff5b9"),4,true)
+	for w in sim.warnings:
+		draw_circle(w.pos,94,Color(1,0,0,0.24))
+		ring(w.pos,94,Color("ff4438"))
+		ring(w.pos,94*(1-w.time/1.6),Color("ffebc9"))
+	for b in sim.towers[1]:
+		if b.hp>0 and (cursor.distance_to(b.pos-Vector2(0,45))<63 or drag.size()>2):
+			draw_circle(b.pos,215,Color(0.91,0.13,0.05,0.1))
+			ring(b.pos,215,Color(1,0.4,0.2,0.74))
+	var list=sim.units.duplicate()
+	list.sort_custom(func(a,b):return a.pos.y<b.pos.y)
+	for u in list:
+		if u.building:draw_unit(u)
+	cavalry_guide(cursor)
+	for u in list:
+		if u.hp>0 and not u.building: draw_unit(u)
+	for s in sim.shots:
+		var p=s.from.lerp(s.victim.pos,s.t/s.life)
+		var dir=s.from.direction_to(s.victim.pos)
+		draw_line(p-dir*23,p,Color("492933"),4)
+		draw_line(p-dir*16,p,Color("ffde95"),2)
+		draw_circle(p,3,Color.WHITE)
+	for f in sim.fx:
+		var progress=1-f.t/f.life
+		if f.label!="":
+			hud.label_at(self,f.label,f.pos-Vector2(0,37+40*progress),19,Color("a4ff9e") if f.kind=="plus" else Color("fff3c5"),true)
+		elif f.kind in ["blast","dust","fire"]:
+			var path="Particle FX/"+("Dust_01" if f.kind=="dust" else "Explosion_01")
+			field.sprite(self,path,f.pos,f.r/56.0,64 if f.kind=="dust" else 192,int(progress*8))
+		else:
+			var color={"heal":Color("86ffaf"),"shield":Color("ffdc82"),"quake":Color("ffb664"),"ice":Color("b9edff")}[f.kind]
+			ring(f.pos,f.r*(0.3+0.7*progress),Color(color,1-progress))
+			draw_circle(f.pos,f.r,Color(color,0.28*(1-progress)))
+	if marker!=null:
+		ring(marker.pos,14+20*marker.t,Color("ff5336") if marker.attack else Color("fff099"))
+	if aiming>=0:
+		var h=sim.heroes[group]
+		var c=Color("fff8b4") if cursor.distance_to(h.pos)<=340 else Color("ff644d")
+		ring(h.pos,340,Color(1,1,1,0.65))
+		draw_circle(cursor,Game.RADII[group][aiming],Color(c,0.26))
+		ring(cursor,Game.RADII[group][aiming],c)
