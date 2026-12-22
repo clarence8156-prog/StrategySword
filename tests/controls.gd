@@ -50,6 +50,7 @@ func snapshot(id):
 func run():
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://test-output"))
 	scene=load("res://battle.tscn").instantiate()
+	scene.record_path=""
 	root.add_child(scene)
 	# Only the scripted key/mouse events drive this run, regardless of desktop cursor position.
 	scene.set_process_input(false)

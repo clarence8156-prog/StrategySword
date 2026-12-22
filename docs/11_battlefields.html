@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火焰之诗 · 战役地图册</title>
+<style>
+:root{--gold:#e4bc77;--ink:#111d28;--sheet:#f6efd9;--red:#813c2d}*{box-sizing:border-box}
+body{margin:0;background:#101b26;color:#efe4cc;font:17px/1.9 "Microsoft YaHei",sans-serif}
+a{color:inherit}a:hover,button:hover{color:var(--gold)}button,select{border:1px solid #a58a5f75;border-radius:5px;background:#1b2c3b;color:#f1dbb0;padding:8px 12px;cursor:pointer;font:inherit;font-size:15px}button[aria-pressed=true]{background:#803e35;color:white;border-color:#ecc48a}
+h1,h2,h3,blockquote,.speak,.stage{font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif}h1,h2,h3{line-height:1.45;margin:.3em 0 .55em;letter-spacing:.06em}h1{font-size:clamp(32px,5vw,51px)}h2{font-size:clamp(23px,3vw,34px)}p{margin:.4em 0 .9em}
+header,main,footer{width:min(1180px,93%);margin:auto}header{padding:37px 0 15px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,summary{color:var(--gold);letter-spacing:.06em}summary{cursor:pointer}header p{max-width:690px;font-size:15px;color:#c6cbd0}nav{display:flex;gap:7px;overflow:auto;padding:12px max(3.5vw,calc((100% - 1180px)/2));background:#0e1824f5;border-block:1px solid #b7996159;position:sticky;top:0;z-index:5;align-items:center}
+nav button,nav select{white-space:nowrap;flex:none}footer{color:#bfc5c8;padding:30px 0 60px;font-size:14px}footer a,header a{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:21px;margin-top:26px}.card,.intro{padding:26px;border:1px solid #95724b99;background:#1a2938;box-shadow:0 9px 40px #03091548}.card{border-top:3px solid var(--tint);display:flex;flex-direction:column}.card h2{font-size:29px}.card p,.intro p{font-size:16px;color:#d3d8db}.card details{margin:12px 0}
+blockquote{color:#ffdea0;margin:.6em 0 1em;border-left:2px solid #aa824688;padding-left:17px;font-size:19px}.foot{margin-top:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.intro{margin-top:24px}.chapterlinks{display:flex;gap:7px;flex-wrap:wrap;margin:18px auto}.chapterlinks button{font-size:14px}.paper{background:var(--sheet);color:#30291f;max-width:910px;padding:clamp(19px,5vw,66px);margin:18px auto 28px;box-shadow:0 18px 60px #0004;border-top:5px solid #b48445}.paper small,.paper h3{color:var(--red)}.paper h3{font-family:inherit;letter-spacing:.02em;display:flex;align-items:center;gap:12px;margin:32px 0 18px;font-size:16px}.paper h3:after{content:"";height:1px;background:#baa479;flex:1;min-width:14px}.dir{font-size:14px;line-height:1.85;color:#675940;background:#c59d5921;padding:14px 17px;border-left:3px solid #ba924d}
+.stage{margin:14px 0;padding-left:1.1em;border-left:2px solid #b9a57c;color:#675739}.speak{display:grid;grid-template-columns:6.2em 1fr;gap:10px;margin:12px 0;font-size:19px;line-height:1.86}.speak b{color:#73412e}.speak b.hero{color:#244e5b}.paper .foot{margin-top:25px;border-top:1px solid #b99a6b;padding-top:16px}.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}body.clean .dir,body.clean .cue{display:none}details.readme{margin-top:24px}details.readme p{white-space:pre-line;max-width:900px;color:#b9c7cb;font-size:15px}.compare{max-width:910px;margin:24px auto}.compare p{font-size:16px;color:#e3d2b8}.compact{font-size:14px}
+@media(max-width:650px){.speak{display:block;font-size:18px}.speak b{display:block;font-size:16px}.card,.intro{padding:18px}nav{flex-wrap:wrap;position:static}nav button{font-size:14px;padding:7px}.intro h2{font-size:25px}}
+@media print{header,nav,footer,.tools,.foot,.chapterlinks,details.readme{display:none}body,.card,.intro,.paper,blockquote,.card p,.intro p,.compare p{color:#191714;background:#fff;border:none;box-shadow:none}main{width:100%}.paper{padding:0;break-before:page}.paper h3,h2{break-after:avoid}.speak,.stage,.dir{break-inside:avoid}.speak{font-size:12pt}.intro{padding:0}small,summary{color:#623d18}}
+@media screen {body:has(article:target) header{display:none}body:has(article:target) article:not(:target){display:none}body:has(article:target) nav{flex-wrap:wrap;position:sticky;gap:5px}article{scroll-margin-top:112px}article:target{margin-top:16px}}@media(max-width:740px){body:has(article:target) nav{position:static}}
+</style>
+<style>
+article{background:#192a38;margin:36px auto;padding:clamp(14px,3vw,38px);border-top:2px solid #bc9863}article img{aspect-ratio:16/9}article img,article svg{width:100%;border:1px solid #ac8b5e;display:block;margin:15px 0}article p{font-size:16px;max-width:56em}a{color:#e4bc77;font-size:15px}nav a{white-space:nowrap;padding:2px 8px}nav{position:static}article svg text{font-family:"Microsoft YaHei",sans-serif} @media print{article{break-before:page;color:black;background:white}}
+@media screen {body:has(article:target) header{display:none}body:has(article:target) article:not(:target){display:none}body:has(article:target) nav{flex-wrap:wrap;position:sticky;gap:5px}article{scroll-margin-top:112px}article:target{margin-top:16px}}@media(max-width:740px){body:has(article:target) nav{position:static}}
+</style></head><body>
+<header id="top"><div><small>火焰之诗　 /　 战场与叙事</small><h1>从洛林到王都</h1><p>前六关展示当前战场的实际布阵。后四关是按十关原案绘制的战术设计图，尚未接入战斗。各关均可跳至五卷剧本的同一场战斗。</p></div><a href="10_story_options.html">阅读五卷剧本</a></header>
+<nav><a href="#top">全部</a><a href="#c1">1 双桥攻城战</a><a href="#c2">2 面包出炉以前</a><a href="#c3">3 两把火</a><a href="#c4">4 暮色中的渡船</a><a href="#c5">5 盐路上的两口井</a><a href="#c6">6 朱蜡之下</a><a href="#c7">7 山口要塞</a><a href="#c8">8 两营对峙</a><a href="#c9">9 奥尔良城下</a><a href="#c10">10 王都三门</a></nav>
+<main><article id="c1"><small>01　 ·　 洛林村口　 ·　 实机布阵</small><h2>双桥攻城战</h2><a href="../test-output/campaign/map1.png"><img src="../test-output/campaign/map1.png" alt="双桥攻城战 · Godot 实机布阵"></a><p>保留原型中的对称双桥。两塔拴住主堡铁链，先破一塔即可攻城。抢占东岸营地能把增援送到前线。</p><p>第一关原案为村口夺旗。若采用新剧本，可把旗帜半毁的事件挂在首座塔被摧毁时。</p><a href="10_story_options.html#X-1">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c2"><small>02　 ·　 圣马丁村　 ·　 实机布阵</small><h2>面包出炉以前</h2><a href="../test-output/campaign/map2.png"><img src="../test-output/campaign/map2.png" alt="面包出炉以前 · Godot 实机布阵"></a><p>哨门退到麦田西侧的十字路口。北坡和东道分别通向哨门，后方小路通往炉房，援军从村内出来。</p><p>敌人分从北、东来。四十秒后同伴归队，东道敌酋出现前要决定把哪一队调到村口。房屋和麦田是布景，可以通行。</p><a href="10_story_options.html#X-2">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c3"><small>03　 ·　 乌鸦林　 ·　 实机布阵</small><h2>两把火</h2><a href="../test-output/campaign/map3.png"><img src="../test-output/campaign/map3.png" alt="两把火 · Godot 实机布阵"></a><p>左侧出发，北面的箭库比东南沥青棚更近。西北、南面与东面布满带刺的灌丛，空地之间有一条斜穿林地的通道。</p><p>荆棘使移动速度降至 55%。在巡哨转身后从中段穿过，能争取一段安全的强行军时间。第一处仓库着火时按是否鸣警切换台词。</p><a href="10_story_options.html#X-3">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c4"><small>04　 ·　 卢瓦尔宽河　 ·　 实机布阵</small><h2>暮色中的渡船</h2><a href="../test-output/campaign/map4.png"><img src="../test-output/campaign/map4.png" alt="暮色中的渡船 · Godot 实机布阵"></a><p>河宽由第一关的 192 增至 360，渡口在西南。南北两座长桥与中央浅滩将三波攻势分开，码头之间的横渡船每分钟一班。</p><p>二十秒守北桥，七十秒提防涉水骑兵，两分钟应对两翼。浅滩移速为三成，防御受损延续至上岸后三秒。</p><a href="10_story_options.html#X-4">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c5"><small>05　 ·　 南境盐道　 ·　 实机布阵</small><h2>盐路上的两口井</h2><a href="../test-output/campaign/map5.png"><img src="../test-output/campaign/map5.png" alt="盐路上的两口井 · Godot 实机布阵"></a><p>两口井分别位于西南和东北。三片红沙区把直线切开，穿行流沙时移速降至 62%。注意西南井离初始阵地更近。</p><p>抢到第一口井后可以分兵沿北路截击，也可抱团走中间盐道。只有控制绿洲才能补充增援点，每处一次。</p><a href="10_story_options.html#X-5">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c6"><small>06　 ·　 布尔日外林　 ·　 实机布阵</small><h2>朱蜡之下</h2><a href="../test-output/campaign/map6.png"><img src="../test-output/campaign/map6.png" alt="朱蜡之下 · Godot 实机布阵"></a><p>四组巡哨斜向交叉，碎石区移速为 57%。驻军在东部石庭，通往庭院的北径与南麓绕行线分处两座塔下。</p><p>贝特朗可从四处林荫狙击。整队沿南缘急行再折返也能避开全营警报。跳过外塔、直接击败指挥官即可过关。</p><a href="10_story_options.html#X-6">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c7"><small>07　 ·　 第七关 · 设计稿　 ·　 战术示意</small><h2>山口要塞</h2><svg viewBox="0 0 1160 612" role="img" aria-label="山口要塞战术图"><rect width="1160" height="612" fill="#354636"/>
+<circle cx="0" cy="0" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1007" cy="165" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="589" cy="585" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="171" cy="372" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="760" cy="320" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="342" cy="127" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="931" cy="103" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="513" cy="505" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="95" cy="289" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1102" cy="451" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="684" cy="254" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="266" cy="68" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="855" cy="26" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="437" cy="420" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="19" cy="218" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1026" cy="382" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="608" cy="196" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="190" cy="608" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="779" cy="553" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="361" cy="346" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="950" cy="323" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="532" cy="127" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="114" cy="524" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1121" cy="73" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="703" cy="475" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="285" cy="286" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="874" cy="258" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="456" cy="45" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="38" cy="442" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1045" cy="605" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="627" cy="413" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="209" cy="224" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="798" cy="178" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="380" cy="573" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="969" cy="540" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="551" cy="353" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="133" cy="149" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1140" cy="311" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="722" cy="93" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="304" cy="503" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="893" cy="481" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="475" cy="281" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="57" cy="64" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1064" cy="225" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="646" cy="19" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="228" cy="444" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="817" cy="412" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="399" cy="196" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="988" cy="148" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="570" cy="571" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="152" cy="380" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1159" cy="543" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="741" cy="329" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="323" cy="115" r="2" fill="#e7d8ba" opacity=".09"/><rect x="55" y="88" width="465" height="73" rx="10" fill="#16212c"/><rect x="55" y="78" width="465" height="73" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="58" y="319" width="149" height="43" rx="10" fill="#16212c"/><rect x="58" y="309" width="149" height="43" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="309" y="350" width="90" height="173" rx="10" fill="#16212c"/><rect x="309" y="340" width="90" height="173" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="749" y="80" width="352" height="161" rx="10" fill="#16212c"/><rect x="749" y="70" width="352" height="161" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="590" y="347" width="123" height="198" rx="10" fill="#16212c"/><rect x="590" y="337" width="123" height="198" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="891" y="516" width="210" height="59" rx="10" fill="#16212c"/><rect x="891" y="506" width="210" height="59" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="80,245 224,245 338,197 473,247 674,257 833,400 1090,414"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="80,245 224,245 338,197 473,247 674,257 833,400 1090,414"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="80,245 224,245 338,197 473,247 674,257 833,400 1090,414"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="679,40 670,251"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="679,40 670,251"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="679,40 670,251"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="152,540 268,389 477,247"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="152,540 268,389 477,247"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="152,540 268,389 477,247"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="553,587 470,394 473,247"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="553,587 470,394 473,247"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="553,587 470,394 473,247"/><g transform="translate(84 245)">
+<circle r="29" fill="#12212b" stroke="#7de1a2" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#7de1a2" stroke="#7de1a2" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">外坡</text></g><g transform="translate(465 245)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">闸门</text></g><g transform="translate(678 253)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">要塞</text></g><g transform="translate(836 400)">
+<circle r="29" fill="#12212b" stroke="#ffda81" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ffda81" stroke="#ffda81" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">内院 · 灰记队</text></g><g transform="translate(1086 410)">
+<circle r="29" fill="#12212b" stroke="#7de1a2" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#7de1a2" stroke="#7de1a2" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">己方增援</text></g><g transform="translate(157 540)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">第一波</text></g><g transform="translate(554 546)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">第二波</text></g><g transform="translate(675 70)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="57" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">第三波</text></g></svg><small>蓝旗为己方，红旗为敌方，绿旗为转移位置，金旗为关键事件。图中连线表示可通行路径。</small><p>两道峭壁挤出狭口，外坡设在左侧死路。前排守住石阶，后排留人看守闸门。提前调离可疑援军，倒戈后他们得沿外坡绕回。</p><p>九十秒在内院显示灰记，第三分钟倒戈。内院和外坡各备一段战斗对白，按当时位置播放。扛过五分钟取胜。</p><a href="10_story_options.html#X-7">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c8"><small>08　 ·　 第八关 · 设计稿　 ·　 战术示意</small><h2>两营对峙</h2><svg viewBox="0 0 1160 612" role="img" aria-label="两营对峙战术图"><rect width="1160" height="612" fill="#46583e"/>
+<circle cx="0" cy="0" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1007" cy="165" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="589" cy="585" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="171" cy="372" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="760" cy="320" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="342" cy="127" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="931" cy="103" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="513" cy="505" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="95" cy="289" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1102" cy="451" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="684" cy="254" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="266" cy="68" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="855" cy="26" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="437" cy="420" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="19" cy="218" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1026" cy="382" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="608" cy="196" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="190" cy="608" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="779" cy="553" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="361" cy="346" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="950" cy="323" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="532" cy="127" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="114" cy="524" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1121" cy="73" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="703" cy="475" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="285" cy="286" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="874" cy="258" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="456" cy="45" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="38" cy="442" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1045" cy="605" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="627" cy="413" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="209" cy="224" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="798" cy="178" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="380" cy="573" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="969" cy="540" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="551" cy="353" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="133" cy="149" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1140" cy="311" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="722" cy="93" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="304" cy="503" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="893" cy="481" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="475" cy="281" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="57" cy="64" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1064" cy="225" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="646" cy="19" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="228" cy="444" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="817" cy="412" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="399" cy="196" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="988" cy="148" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="570" cy="571" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="152" cy="380" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1159" cy="543" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="741" cy="329" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="323" cy="115" r="2" fill="#e7d8ba" opacity=".09"/><rect x="345" y="322" width="115" height="91" rx="10" fill="#16212c"/><rect x="345" y="312" width="115" height="91" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="694" y="325" width="142" height="88" rx="10" fill="#16212c"/><rect x="694" y="315" width="142" height="88" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="347" y="64" width="84" height="62" rx="10" fill="#16212c"/><rect x="347" y="54" width="84" height="62" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="711" y="53" width="103" height="65" rx="10" fill="#16212c"/><rect x="711" y="43" width="103" height="65" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="575,547 279,451 210,270 138,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="575,547 279,451 210,270 138,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="575,547 279,451 210,270 138,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="575,547 883,451 969,270 1015,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="575,547 883,451 969,270 1015,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="575,547 883,451 969,270 1015,93"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="210,270 396,209 580,134 768,209 969,270"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="210,270 396,209 580,134 768,209 969,270"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="210,270 396,209 580,134 768,209 969,270"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="575,547 574,381 580,134"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="575,547 574,381 580,134"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="575,547 574,381 580,134"/><g transform="translate(575 540)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">我军</text></g><g transform="translate(207 270)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">英军塔</text></g><g transform="translate(973 270)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">王室塔</text></g><g transform="translate(142 93)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="57" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">英营</text></g><g transform="translate(1015 93)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="57" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">王营</text></g><g transform="translate(581 134)">
+<circle r="29" fill="#12212b" stroke="#ffda81" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ffda81" stroke="#ffda81" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">先锋大营</text></g><g transform="translate(574 380)">
+<circle r="29" fill="#12212b" stroke="#7de1a2" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#7de1a2" stroke="#7de1a2" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">信使岔路</text></g></svg><small>蓝旗为己方，红旗为敌方，绿旗为转移位置，金旗为关键事件。图中连线表示可通行路径。</small><p>两军分占东西高地，各有一座塔。中路通向地势较低的先锋营。先攻英军可削弱王军，先攻王营能拖慢英军援兵。</p><p>记录第一座倒下的塔。两条战后线索在中央帐篷汇合，无需两次拆营才能读完本关。</p><a href="10_story_options.html#X-8">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c9"><small>09　 ·　 第九关 · 设计稿　 ·　 战术示意</small><h2>奥尔良城下</h2><svg viewBox="0 0 1160 612" role="img" aria-label="奥尔良城下战术图"><rect width="1160" height="612" fill="#3b5050"/>
+<circle cx="0" cy="0" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1007" cy="165" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="589" cy="585" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="171" cy="372" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="760" cy="320" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="342" cy="127" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="931" cy="103" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="513" cy="505" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="95" cy="289" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1102" cy="451" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="684" cy="254" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="266" cy="68" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="855" cy="26" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="437" cy="420" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="19" cy="218" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1026" cy="382" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="608" cy="196" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="190" cy="608" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="779" cy="553" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="361" cy="346" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="950" cy="323" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="532" cy="127" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="114" cy="524" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1121" cy="73" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="703" cy="475" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="285" cy="286" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="874" cy="258" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="456" cy="45" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="38" cy="442" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1045" cy="605" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="627" cy="413" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="209" cy="224" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="798" cy="178" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="380" cy="573" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="969" cy="540" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="551" cy="353" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="133" cy="149" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1140" cy="311" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="722" cy="93" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="304" cy="503" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="893" cy="481" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="475" cy="281" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="57" cy="64" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1064" cy="225" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="646" cy="19" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="228" cy="444" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="817" cy="412" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="399" cy="196" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="988" cy="148" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="570" cy="571" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="152" cy="380" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1159" cy="543" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="741" cy="329" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="323" cy="115" r="2" fill="#e7d8ba" opacity=".09"/><rect x="650" y="18" width="48" height="239" rx="10" fill="#16212c"/><rect x="650" y="8" width="48" height="239" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="650" y="386" width="48" height="216" rx="10" fill="#16212c"/><rect x="650" y="376" width="48" height="216" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="835" y="75" width="201" height="72" rx="10" fill="#16212c"/><rect x="835" y="65" width="201" height="72" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="839" y="469" width="208" height="65" rx="10" fill="#16212c"/><rect x="839" y="459" width="208" height="65" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="318" y="246" width="70" height="157" rx="10" fill="#16212c"/><rect x="318" y="236" width="70" height="157" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="130,326 228,126 481,140 681,310 838,310 1023,306"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="130,326 228,126 481,140 681,310 838,310 1023,306"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="130,326 228,126 481,140 681,310 838,310 1023,306"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="130,326 230,506 481,484 681,310"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="130,326 230,506 481,484 681,310"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="130,326 230,506 481,484 681,310"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="130,326 455,310 681,310"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="130,326 455,310 681,310"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="130,326 455,310 681,310"/><g transform="translate(125 320)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">集结地</text></g><g transform="translate(228 126)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">外塔一</text></g><g transform="translate(481 140)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">外塔二</text></g><g transform="translate(230 506)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">外塔三</text></g><g transform="translate(481 484)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">外塔四</text></g><g transform="translate(681 310)">
+<circle r="29" fill="#12212b" stroke="#ffda81" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ffda81" stroke="#ffda81" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">城门</text></g><g transform="translate(839 310)">
+<circle r="29" fill="#12212b" stroke="#7de1a2" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#7de1a2" stroke="#7de1a2" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">内门</text></g><g transform="translate(1023 306)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">主堡</text></g></svg><small>蓝旗为己方，红旗为敌方，绿旗为转移位置，金旗为关键事件。图中连线表示可通行路径。</small><p>四座外围塔形成半环。兵分两翼可同时拔塔，回到城门前集中保护克洛德。城内主堡与城外部队之间保留一段收拢队形的距离。</p><p>首塔倒塌触发城内反应，四塔全毁后提示地震。门破切换到巷战。内门自行开启的演出留给需要它的剧本。</p><a href="10_story_options.html#X-9">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article>
+<article id="c10"><small>10　 ·　 第十关 · 设计稿　 ·　 战术示意</small><h2>王都三门</h2><svg viewBox="0 0 1160 612" role="img" aria-label="王都三门战术图"><rect width="1160" height="612" fill="#454449"/>
+<circle cx="0" cy="0" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1007" cy="165" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="589" cy="585" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="171" cy="372" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="760" cy="320" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="342" cy="127" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="931" cy="103" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="513" cy="505" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="95" cy="289" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1102" cy="451" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="684" cy="254" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="266" cy="68" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="855" cy="26" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="437" cy="420" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="19" cy="218" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1026" cy="382" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="608" cy="196" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="190" cy="608" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="779" cy="553" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="361" cy="346" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="950" cy="323" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="532" cy="127" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="114" cy="524" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1121" cy="73" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="703" cy="475" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="285" cy="286" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="874" cy="258" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="456" cy="45" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="38" cy="442" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1045" cy="605" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="627" cy="413" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="209" cy="224" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="798" cy="178" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="380" cy="573" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="969" cy="540" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="551" cy="353" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="133" cy="149" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1140" cy="311" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="722" cy="93" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="304" cy="503" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="893" cy="481" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="475" cy="281" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="57" cy="64" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1064" cy="225" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="646" cy="19" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="228" cy="444" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="817" cy="412" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="399" cy="196" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="988" cy="148" r="2" fill="#e7d8ba" opacity=".09"/>
+<circle cx="570" cy="571" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="152" cy="380" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="1159" cy="543" r="1" fill="#e7d8ba" opacity=".09"/>
+<circle cx="741" cy="329" r="3" fill="#e7d8ba" opacity=".09"/>
+<circle cx="323" cy="115" r="2" fill="#e7d8ba" opacity=".09"/><rect x="101" y="112" width="125" height="95" rx="10" fill="#16212c"/><rect x="101" y="102" width="125" height="95" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="936" y="113" width="109" height="85" rx="10" fill="#16212c"/><rect x="936" y="103" width="109" height="85" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="379" y="220" width="84" height="49" rx="10" fill="#16212c"/><rect x="379" y="210" width="84" height="49" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="673" y="224" width="91" height="50" rx="10" fill="#16212c"/><rect x="673" y="214" width="91" height="50" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="380" y="379" width="79" height="46" rx="10" fill="#16212c"/><rect x="380" y="369" width="79" height="46" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="669" y="374" width="86" height="57" rx="10" fill="#16212c"/><rect x="669" y="364" width="86" height="57" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="88" y="463" width="101" height="93" rx="10" fill="#16212c"/><rect x="88" y="453" width="101" height="93" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><rect x="959" y="467" width="99" height="84" rx="10" fill="#16212c"/><rect x="959" y="457" width="99" height="84" rx="9" fill="#6f756b" stroke="#9f9f84" stroke-width="3"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="73,318 268,319 570,319 899,320 1085,320"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="73,318 268,319 570,319 899,320 1085,320"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="73,318 268,319 570,319 899,320 1085,320"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="571,30 570,145 570,319 570,539"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="571,30 570,145 570,319 570,539"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="571,30 570,145 570,319 570,539"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#18202b" stroke-width="42" points="268,319 341,150 570,145 802,150 899,320 802,474 570,539 353,474 268,319"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#aa8a5e" stroke-width="37" points="268,319 341,150 570,145 802,150 899,320 802,474 570,539 353,474 268,319"/><polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#c2ac82" stroke-width="27" points="268,319 341,150 570,145 802,150 899,320 802,474 570,539 353,474 268,319"/><g transform="translate(89 318)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">西街</text></g><g transform="translate(268 319)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">西门</text></g><g transform="translate(570 75)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" x="110" y="7" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">王家大道</text></g><g transform="translate(570 182)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">北门</text></g><g transform="translate(898 320)">
+<circle r="29" fill="#12212b" stroke="#71caff" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#71caff" stroke="#71caff" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">东门</text></g><g transform="translate(1080 320)">
+<circle r="29" fill="#12212b" stroke="#ff8671" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ff8671" stroke="#ff8671" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">东街</text></g><g transform="translate(570 319)">
+<circle r="29" fill="#12212b" stroke="#ffda81" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#ffda81" stroke="#ffda81" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">广场 · 决斗</text></g><g transform="translate(570 539)">
+<circle r="29" fill="#12212b" stroke="#7de1a2" stroke-width="4"/><path d="M-10 14V-16H12L6 -7L12 2H-10" fill="#7de1a2" stroke="#7de1a2" stroke-width="3"/><text font-size="24" font-weight="bold" text-anchor="middle" y="-40" fill="#fff6d5" paint-order="stroke" stroke="#19222b" stroke-width="7">修院出口</text></g></svg><small>蓝旗为己方，红旗为敌方，绿旗为转移位置，金旗为关键事件。图中连线表示可通行路径。</small><p>三条街巷向广场汇聚。外环便于调防，内环给平民撤离。守军要在开阔处给亲卫的冲撞让出闪避空间。</p><p>前两分钟三门同时受压。平民撤离后停止攻门，亲卫队长与四名近卫入场。战斗获胜后去除目标标记，保持镜头位置进入终幕。</p><a href="10_story_options.html#X-10">对读本关五套剧本 ›</a>　　<a href="#top">返回目录</a></article></main><footer>火焰之诗　 ·　 <a href="index.html">返回总览</a></footer></body></html>

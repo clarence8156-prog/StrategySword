@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火焰之诗 · 英雄战场图鉴</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ebcb87;--cream:#ffefcd;--dim:#b8c7d9;--edge:#8e7857;--panel:#122036}
+body{margin:0;background:radial-gradient(ellipse at 45% 0,#1d3347,transparent 69%),#080f1d;color:var(--cream);font-family:"Microsoft YaHei UI",sans-serif;min-height:100vh}
+main{width:min(1120px,94%);margin:auto;padding:26px 0 36px}
+header,.line,nav,section,footer,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.line,nav,footer{justify-content:space-between}
+h1,h2{font-family:"STKaiti","KaiTi","Songti SC",serif;letter-spacing:.08em;margin:0}
+h1{font-size:clamp(26px,4vw,39px);font-weight:600}
+h2{color:var(--gold);font-size:23px}
+small,.note,footer{color:var(--dim);font-size:13px;letter-spacing:.08em}
+.brand{display:block;color:var(--gold);font-size:12px;letter-spacing:.36em;margin:0 0 6px}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+nav{padding:10px 14px;border:1px solid var(--edge);border-radius:7px;background:#0c192bea;box-shadow:0 9px 18px #070c1670;position:sticky;top:5px;z-index:5;margin-top:20px}
+section,.controls{gap:6px}
+button{font:inherit;font-size:14px;cursor:pointer;border:1px solid #4d5c70;background:#14243b;color:#dfe7f0;padding:8px 15px;border-radius:5px}
+button:hover,button:focus-visible{border-color:var(--gold)}
+button[aria-pressed=true]{background:linear-gradient(#ffe4a0,#d7a255);border-color:#ffeba7;color:#251b11;font-weight:700}
+output{font:bold 14px monospace;letter-spacing:.12em;color:var(--gold);min-width:68px;text-align:center}
+.line{margin:26px 0 12px}
+.line:after{content:"";height:1px;background:linear-gradient(90deg,#857152,#85715216);flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+article{position:relative;overflow:hidden;border-radius:9px;background:linear-gradient(125deg,#927b52,#3b5262 45%,#625544);padding:1px;box-shadow:0 5px 16px #02081180}
+.stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 85%,var(--glow),transparent 75%),linear-gradient(145deg,#192b3c,#0c1829);height:177px;border-radius:8px 8px 0 0;overflow:hidden}
+.stage:before,.stage:after{position:absolute;content:"";left:50%;translate:-50% -50%;top:84%;border-radius:50%;width:122px;height:27px;border:1px solid #ffe5ac66;box-shadow:0 0 0 4px #b9c9d317}
+.stage:after{width:95px;height:17px;background:#04081480;filter:blur(2px);border:none;box-shadow:none}
+.sprite{width:208px;height:208px;background-size:400% 400%;image-rendering:pixelated;position:absolute;left:50%;top:84%;translate:-42.1875% -81.25%;transform-origin:42.1875% 81.25%;z-index:1}
+.flip .sprite{transform:scaleX(-1)}
+.index{font:13px Georgia,serif;position:absolute;top:12px;left:14px;letter-spacing:.1em;color:#dfc086}
+.plate{background:#101d30;border-top:1px solid #84704d70;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:11px 15px;border-radius:0 0 8px 8px}
+strong{font-size:17px;letter-spacing:.08em}
+.plate small{display:block;font-size:12px;margin-top:2px}
+.plate a{font:12px Georgia,serif;letter-spacing:.09em;padding:7px;border:1px solid #6b5d46;border-radius:4px}
+footer{margin-top:26px;border-top:1px solid #635843;padding-top:18px;line-height:1.8}
+@media(min-width:1080px){#future{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}button{padding:7px 12px}nav{justify-content:center}}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stage{height:148px}.sprite{width:172px;height:172px}.plate{padding:9px}.plate a{font-size:10px;padding:4px}strong{font-size:15px}.index{left:7px;top:7px}.line small{font-size:12px}nav{padding:8px 2px;gap:6px}button{font-size:13px;padding:8px 10px}output{min-width:51px}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<header>
+<div><span class="brand">火焰之诗　✦　战场图鉴</span><h1>英雄战斗动作</h1></div>
+<div class="note"><a href="11_battlefields.html">战役地图</a>　·　<a href="../art/hero-concepts/01-company.png">造型原稿</a>　·　<a href="index.html">设计文档</a></div>
+</header>
+<nav aria-label="动画控制">
+<section id="poses" aria-label="动作"><button>待机</button><button>行军</button><button>普攻</button><button>施法</button></section>
+<div class="controls"><button id="play">暂停</button><button id="step">下一帧</button><output></output><button aria-pressed="false" id="flip">转身</button></div>
+</nav>
+<div class="line"><h2>前六关出战</h2><small>七位英雄 · 敌方指挥官</small></div>
+<div id="active" class="grid"></div>
+<div class="line"><h2>后续英雄</h2><small>五位英雄已备好动作，尚未编入战役</small></div>
+<div id="future" class="grid"></div>
+<footer><span>点击 PNG 查看整张透明精灵图。每格 128 × 128 像素，每个动作 4 帧。</span><span>空格键播放或暂停，左右方向键逐帧查看。</span></footer>
+</main>
+<script>
+const cast=[
+  ["Jeanne","让娜","火焰剑士","974938"],
+  ["Lancelot","兰斯洛","重装骑士","345e9b"],
+  ["Aela","艾拉","战地修女","397a83"],
+  ["Pierre","皮埃尔","铁匠","945338"],
+  ["Marguerite","玛格丽特","风语女巫","754697"],
+  ["Gilles","吉尔","狂战士","86382d"],
+  ["Bertrand","贝特朗","守林人","4a7854"],
+  ["Isabelle","伊莎贝尔","金杖与圣典","947633"],
+  ["Alain","阿兰","短刃与黑披风","4c526a"],
+  ["Claude","克洛德","石灵与魔法书","4d8235"],
+  ["Odette","奥黛特","绯焰与法典","7f3655"],
+  ["Philippe","菲利普","军旗与权杖","695253"],
+  ["Captain","敌方指挥官","赤羽长枪","993b40"]
+];
+const $=q=>document.querySelector(q);
+const poses=[...document.querySelectorAll('#poses button')];
+const sprites=[];
+for (const i of [0,1,2,3,4,5,6,12,7,8,9,10,11]) {
+  const [key,name,role,color]=cast[i],url='../assets/units/heroes/'+key+'_sprites.png';
+  const card=document.createElement('article');
+  card.style.setProperty('--glow','#'+color);
+  card.innerHTML='<div class="stage"><span class="index">'+(i===12?'敌将':String(i+1).padStart(2,'0'))+'</span><div class="sprite"></div></div>'+
+    '<div class="plate"><div><strong>'+name+'</strong><small>'+role+'</small></div><a target="_blank" rel="noopener" href="'+url+'" aria-label="查看'+name+'精灵图">PNG ↗</a></div>';
+  const sprite=card.querySelector('.sprite');
+  sprite.style.backgroundImage='url("'+url+'")';
+  sprites.push(sprite);
+  $(i<7||i===12?'#active':'#future').append(card);
+}
+let pose=0,frame=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+  for(const el of sprites)el.style.backgroundPosition=(frame*100/3)+'% '+(pose*100/3)+'%';
+  $('output').textContent=(frame+1)+' / 4';
+}
+function refresh(){
+  clearInterval(timer);
+  $('#play').textContent=playing?'暂停':'播放';
+  poses.forEach((b,i)=>b.setAttribute('aria-pressed',i===pose));
+  draw();
+  if(playing)timer=setInterval(()=>{frame=(frame+1)%4;draw()},[250,100,100,200][pose]);
+}
+function step(n){playing=false;frame=(frame+n+4)%4;refresh()}
+poses.forEach((b,i)=>b.onclick=()=>{pose=i;frame=0;refresh()});
+$('#play').onclick=()=>{playing=!playing;refresh()};
+$('#step').onclick=()=>step(1);
+$('#flip').onclick=()=>$('#flip').setAttribute('aria-pressed',document.body.classList.toggle('flip'));
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+  if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();$('#play').click()}
+});
+refresh();
+</script>
+</html>

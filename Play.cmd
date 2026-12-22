@@ -13,6 +13,10 @@ if not exist "%ENGINE%" (
 if not exist "assets\tiny_swords\free\Buildings\Blue Buildings\Castle.png" goto missing
 if not exist "assets\tiny_swords\legacy_cc0\Terrain\Bridge\Bridge_All.png" goto missing
 set "NEED_IMPORT="
+for %%A in (enamel arcana skills) do (
+  if not exist "assets\battle\%%A.png" goto missing
+  if not exist ".godot\imported\%%A.png-*.ctex" set "NEED_IMPORT=1"
+)
 for %%T in (music1 music2) do (
   if not exist "assets\audio\%%T.mp3" goto audio_missing
   if not exist ".godot\imported\%%T.mp3-*.mp3str" set "NEED_IMPORT=1"
@@ -26,9 +30,15 @@ if not exist ".godot\imported\lorraine.png-*.ctex" set "NEED_IMPORT=1"
 if not exist ".godot\imported\poem_of_fire.png-*.ctex" set "NEED_IMPORT=1"
 if not exist "assets\units\chestnut_knight.png" goto missing
 if not exist ".godot\imported\chestnut_knight.png-*.ctex" set "NEED_IMPORT=1"
-if not exist "assets\units\jeanne_battle.png" goto missing
-if not exist ".godot\imported\jeanne_battle.png-*.ctex" set "NEED_IMPORT=1"
-for %%H in (Jeanne Lancelot Aela) do (
+for %%U in (Jeanne Lancelot Aela Pierre Marguerite Gilles Bertrand Isabelle Alain Claude Odette Philippe Captain) do (
+  if not exist "assets\units\heroes\%%U_sprites.png" goto missing
+  if not exist ".godot\imported\%%U_sprites.png-*.ctex" set "NEED_IMPORT=1"
+)
+for %%T in (chapters companions) do (
+  if not exist "assets\campaign\%%T.png" goto missing
+  if not exist ".godot\imported\%%T.png-*.ctex" set "NEED_IMPORT=1"
+)
+for %%H in (Jeanne Lancelot Aela Pierre Marguerite Gilles Bertrand) do (
   if not exist "assets\hero\avatar\%%H.png" goto missing
   if not exist "assets\hero\avatar\%%H.png.import" set "NEED_IMPORT=1"
   if not exist ".godot\imported\%%H.png-*.ctex" set "NEED_IMPORT=1"

@@ -1,15 +1,7 @@
 extends RefCounted
-# The opening combines the first two campaign scenes before the bridge skirmish.
-const LINES=[
-	["旁白","洛林边陲暂离战火，却早已被乱世阴霾笼罩。贫瘠的土地上，炊烟微弱，生机飘摇。"],
-	["让娜","这里是我长大的地方。领主强征粮食，难民涌入村庄，哪怕力量微薄，我也要守住这里的安宁。"],
-	["旁白","乱世独行举步维艰，微光相聚，方得星河。"],
-	["兰斯洛","我效忠王旗多年，却只见宫廷争斗、子民受苦。难得你心怀赤诚，前路凶险，我以骑士之誓，为你披甲护航。"],
-	["艾拉","修道院教我悲悯，可乱世中祈祷救不了垂死之人。让娜，我愿以草药与双手，陪你走这条路。"],
-	["让娜","原来我从来不是孤身一人。有你们在，再黑的夜，也有前行的勇气。"],
-	["兰斯洛","斥候回报，敌军把两座桥都守住了。河心有一处浅滩，过河虽慢，却能绕到他们的补给营。"],
-	["让娜","兰斯洛，带人护住桥头。艾拉，伤员就拜托你了。只要打掉一座箭塔，我们就能攻进主堡！"]
-]
+const Book=preload("res://game/chronicle.gd")
+const PAINTINGS=preload("res://assets/campaign/chapters.png")
+const LINES=Book.OPEN[0]
 const AVATARS={
 	"让娜":"Jeanne", "兰斯洛":"Lancelot", "艾拉":"Aela", "皮埃尔":"Pierre",
 	"玛格丽特":"Marguerite", "吉尔":"Gilles", "贝特朗":"Bertrand", "伊莎贝尔":"Isabelle",
@@ -18,7 +10,7 @@ const AVATARS={
 const SKIP_RECT=Rect2(1122,42,262,62)
 const LANDSCAPE=preload("res://assets/title/lorraine.png")
 const LOGO=preload("res://assets/title/poem_of_fire.png")
-const ITEMS=["story","quick","guide","sound","music"]
+const ITEMS=["story","quick","guide","sound","music","chapters"]
 const GOLD=Color("e5bd79")
 const IVORY=Color("fff0cb")
 const INK=Color("0b131f")
@@ -147,6 +139,9 @@ static func title(h):
 	rule(h,Vector2(cx,561),9,85)
 	h.diamond(Vector2(cx,561),4,GOLD)
 	var sound=h.scene.sound.enabled
+	h.buttons["chapters"]=Rect2(cx-168,632,336,51)
+	plaque(h,Vector2(cx,657),336,47,Color("151827eb"),IVORY if focus==5 else BRONZE)
+	type_at(h,"战役篇章  ·  六章选关  C",Vector2(cx,656),20,GOLD if focus!=5 else IVORY)
 	var tint=IVORY if focus==3 else Color("d6bd92")
 	var icon=Vector2(cx-145,715)
 	h.draw_colored_polygon(PackedVector2Array([icon+Vector2(-10,-4),icon+Vector2(-5,-4),icon+Vector2(2,-10),icon+Vector2(2,10),icon+Vector2(-5,4),icon+Vector2(-10,4)]),tint)
@@ -159,7 +154,7 @@ static func title(h):
 	h.diamond(Vector2(cx,715),4,GOLD)
 	var music=h.scene.sound.music_enabled
 	h.txt("配乐  "+("开" if music else "关")+"  B",cx+88,715,16,IVORY if focus==4 else Color("d6bd92"))
-	if focus>=3:
+	if focus in [3,4]:
 		var pos=h.buttons[ITEMS[focus]].get_center()
 		line(h,pos+Vector2(-56,19),pos+Vector2(56,19),GOLD)
 
@@ -190,12 +185,48 @@ static func skip_button(h):
 		line(h,tip-Vector2(7,7),tip,GOLD,2.5)
 		line(h,tip,tip+Vector2(-7,7),GOLD,2.5)
 
+static func painting(h,i,r):
+	var size=PAINTINGS.get_size()/Vector2(2,3)
+	var src=Rect2(Vector2(i%2,i/2)*size,size).grow(-3)
+	h.draw_texture_rect_region(PAINTINGS,r,src)
+
+static func chapters(h):
+	var s=h.scene
+	var i=s.selected_chapter-1
+	h.draw_rect(Rect2(0,0,1440,810),Color("050c19cf"))
+	h.folio(Rect2(78,58,1284,694))
+	type_at(h,"火 焰 之 诗    ·    战 役 篇 章",Vector2(720,115),34)
+	rule(h,Vector2(720,116),291,456)
+	for j in 6:
+		var n=j+1
+		var r=Rect2(130,181+j*77,397,61)
+		h.button("chapter_"+str(n),r,"",17,j==i)
+		h.txt("0"+str(n),167,r.get_center().y,19,GOLD)
+		h.txt(Book.TITLES[j],205,r.get_center().y,19,IVORY,1)
+		h.txt("已胜" if n in s.cleared else Book.KINDS[j],493,r.get_center().y,16,Color("a8edc1") if n in s.cleared else GOLD,-1)
+	var panel=Rect2(565,180,739,253)
+	h.draw_rect(panel.grow(3),BRONZE)
+	painting(h,i,panel)
+	type_at(h,Book.PLACES[i]+"   ·   "+Book.KINDS[i]+"   ·   "+str(Book.LIMITS[i]/60)+" 分钟",Vector2(932,466),24,GOLD)
+	h.txt(Book.ORDERS[i],932,516,20,IVORY)
+	h.txt(Book.TIPS[i],932,557,16,Color("c1d2e0"))
+	h.txt(["让娜  ·  兰斯洛  ·  艾拉  ·  骑兵队","让娜  ·  兰斯洛与艾拉途中归队","让娜  ·  兰斯洛  ·  皮埃尔","让娜  ·  兰斯洛  ·  玛格丽特","让娜  ·  兰斯洛  ·  艾拉  ·  吉尔","让娜  ·  兰斯洛  ·  艾拉  ·  贝特朗"][i],932,606,18,GOLD)
+	h.button("title",Rect2(131,658,197,55),"返回   Esc",17)
+	h.txt("1 – 6  选章",418,683,16,GOLD)
+	h.button("deploy",Rect2(577,651,330,62),"直接布阵   F",19)
+	h.button("read",Rect2(942,651,349,62),"阅读剧情   Enter",20,true)
+
 static func story(h):
 	var s=h.scene
-	var line_data=LINES[s.dialogue]
-	var chapter="偏乡觉醒" if s.dialogue<2 else ("邂逅羁绊" if s.dialogue<6 else "双桥之战")
-	type_at(h,"序 章   ·   "+chapter,Vector2(193,80),26)
-	rule(h,Vector2(193,111),10,114)
+	var line_data=s.lines[s.dialogue]
+	h.draw_rect(Rect2(0,0,1440,810),INK)
+	painting(h,s.chapter-1,Rect2(0,0,1440,504))
+	for j in 52:
+		h.draw_rect(Rect2(0,j*3,1440,3),Color(INK,0.8*(1-j/52.0)))
+		h.draw_rect(Rect2(0,348+j*3,1440,3),Color(INK,smoothstep(0,51,j)))
+	var label={"open":"战前","return":"归队","close":"战后"}[s.section]
+	type_at(h,"第 "+str(s.chapter)+" 章   ·   "+Book.TITLES[s.chapter-1]+"   /   "+label,Vector2(271,69),25)
+	rule(h,Vector2(271,102),10,176)
 	h.diamond(Vector2(193,111),5,GOLD)
 	skip_button(h)
 	for i in 58:
@@ -217,11 +248,12 @@ static func story(h):
 				break
 	h.txt(text.left(split),left,633,26,IVORY,1)
 	h.txt(text.substr(split),left,680,26,IVORY,1)
-	for i in LINES.size():
+	for i in s.lines.size():
 		var dot=Vector2(left+7+i*24,745)
 		h.diamond(dot,7 if i==s.dialogue else 4,GOLD if i<=s.dialogue else Color("536072"))
 		if i==s.dialogue:h.diamond(dot,4,INK)
-	var labels=["上一句","自动  "+("开" if s.auto_read else "关"),"进入布阵   ›" if s.dialogue==LINES.size()-1 else "下一句   ›"]
+	var finish={"open":"进入布阵","return":"返回战场","close":"下一章" if s.chapter<6 else "战役篇章"}[s.section]
+	var labels=["上一句","自动  "+("开" if s.auto_read else "关"),finish+"   ›" if s.dialogue==s.lines.size()-1 else "下一句   ›"]
 	for i in 3:
 		var p=Vector2([910,1058,1232][i],745)
 		var key=["backline","autoline","nextline"][i]

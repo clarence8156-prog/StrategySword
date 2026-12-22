@@ -59,7 +59,7 @@ static func draw_mount(c,u,time,p):
 	c.draw_set_transform(Vector2.ZERO)
 
 static func paint(c,u,time,selected):
-	var p=u.pos+Vector2(0,12)
+	var p=c.render_pos(u)+Vector2(0,12)
 	var edge=Color("86d6ed") if not u.team else Color("ffa270")
 	var gold=Color("ffce70")
 	if u.riding:
@@ -72,6 +72,6 @@ static func paint(c,u,time,selected):
 	if selected or u.riding:c.ring(Vector2.ZERO,41,gold)
 	draw_mount(c,u,time,p)
 	if u.riding:c.hud.label_at(c,"冲锋",p-Vector2(0,114),16,gold,true)
-	if u.slow>0:c.ring(u.pos,30,Color("88dcff"))
+	if u.slow>0:c.ring(c.render_pos(u),30,Color("88dcff"))
 	c.hud.world_bar(c,p-Vector2(22,100),44,u.hp/u.cap,edge)
 	c.draw_rect(Rect2(p-Vector2(20,92),Vector2(40*minf(1,u.run_length/c.sim.CHARGE_DISTANCE),3)),gold)

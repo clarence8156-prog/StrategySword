@@ -2,9 +2,12 @@ extends Node2D
 const Game=preload("res://game/siege.gd")
 const Field=preload("res://game/field.gd")
 const Rider=preload("res://game/rider.gd")
-const Jeanne=preload("res://game/jeanne.gd")
+const HeroSprites=preload("res://game/hero_sprites.gd")
 const Sound=preload("res://game/sound.gd")
 const Hud=preload("res://game/hud.gd")
+const Arcana=preload("res://game/arcana.gd")
+var arcana=Arcana.new()
+var ground_magic=Arcana.new()
 var sim=Game.new()
 var field=Field.new()
 var sound=Sound.new()
@@ -32,6 +35,15 @@ var clock=0.0
 var marker=null
 
 const Story=preload("res://game/prologue.gd")
+const Book=preload("res://game/chronicle.gd")
+const Objectives=preload("res://game/objectives.gd")
+var chapter=1
+var selected_chapter=1
+var section="open"
+var lines=Book.OPEN[0]
+var skip_events=false
+var cleared=[]
+var record_path="user://chronicle.cfg"
 const CENTER=Vector2(720,363)
 const MINI=Rect2(1212,99,200,96)
 var screen="title"
@@ -66,7 +78,7 @@ func mini_target(p):
 
 func leader_pos():
 	if sim.alive(individual):return individual.pos
-	if group<3:return sim.heroes[group].pos
+	if group<sim.heroes.size():return sim.heroes[group].pos
 	var riders=sim.group_units(3,0)
 	return riders[0].pos if not riders.is_empty() else Game.HOME
 
@@ -74,13 +86,61 @@ func focus_hero():
 	camera(leader_pos())
 	following=true
 
+func book_menu():
+	screen="chapters"
+	section="open"
+	aiming=-1
+	menu=""
+	hud.buttons.clear()
+
+func record_victory():
+	if chapter in cleared:return
+	cleared.append(chapter)
+	if record_path.is_empty():return
+	var cfg=ConfigFile.new()
+	cfg.set_value("campaign","cleared",cleared)
+	if cfg.save(record_path)!=OK:push_warning("战役印记未能保存")
+
+func show_part(part):
+	screen="story"
+	section=part
+	hud.buttons.clear()
+	cancel_gesture()
+	dialogue=0
+	spoken=0
+	auto_read=false
+	match part:
+		"open":
+			skip_events=false
+			lines=Book.OPEN[chapter-1]
+		"return":lines=Book.RETURNING
+		"close":lines=Book.aftermath(sim)
+
+func finish_lines(skip=false):
+	hud.buttons.clear()
+	if section=="return":
+		screen="battle"
+		auto_read=false
+		return
+	if section=="close":
+		if chapter==Book.TITLES.size():
+			selected_chapter=chapter
+			book_menu()
+			return
+		chapter+=1
+		if not skip:
+			show_part("open")
+			return
+	reset()
+	skip_events=skip
+
 func next_line():
-	if spoken<Story.LINES[dialogue][1].length():
-		spoken=999 if not auto_read else Story.LINES[dialogue][1].length()
-	elif dialogue+1<Story.LINES.size():
+	if spoken<lines[dialogue][1].length():
+		spoken=999 if not auto_read else lines[dialogue][1].length()
+	elif dialogue+1<lines.size():
 		dialogue+=1
 		spoken=0
-	else:reset()
+	else:finish_lines()
 	sound.play("click")
 
 func intro_key(k):
@@ -92,7 +152,15 @@ func intro_key(k):
 				title_index=posmod(title_index+(1 if k==KEY_DOWN else -1),Story.ITEMS.size())
 				sound.play("click")
 			KEY_F:action("quick")
+			KEY_C:action("chapters")
 			KEY_H:action("guide")
+	elif screen=="chapters":
+		if k==KEY_ESCAPE:action("title")
+		elif k>=KEY_1 and k<=KEY_6:selected_chapter=k-KEY_1+1
+		elif k in [KEY_DOWN,KEY_RIGHT]:selected_chapter=selected_chapter%6+1
+		elif k in [KEY_UP,KEY_LEFT]:selected_chapter=posmod(selected_chapter-2,6)+1
+		elif k in [KEY_ENTER,KEY_SPACE]:action("read")
+		elif k==KEY_F:action("deploy")
 	elif screen=="guide":
 		if k in [KEY_H,KEY_ESCAPE,KEY_ENTER]:
 			screen="title"
@@ -103,8 +171,15 @@ func intro_key(k):
 		elif k==KEY_ESCAPE:action("skip")
 
 func _ready():
+	var cfg=ConfigFile.new()
+	if not record_path.is_empty() and cfg.load(record_path)==OK:
+		var value=cfg.get_value("campaign","cleared",[])
+		if value is Array:cleared=value.filter(func(n):return n is int and n>=1 and n<=6)
 	field.z_index=-1
 	add_child(field)
+	ground_magic.floor_pass=true
+	add_child(ground_magic)
+	add_child(arcana)
 	add_child(sound)
 	camera(view)
 	hud.top_level=true
@@ -116,6 +191,8 @@ func reset():
 	if screen!="battle":hud.buttons.clear()
 	sound.stop_effects()
 	screen="battle"
+	section="open"
+	skip_events=false
 	auto_read=false
 	dialogue=0
 	spoken=0
@@ -123,7 +200,11 @@ func reset():
 	cancel_gesture()
 	zoom=0.78
 	camera(Vector2(1030,576))
-	sim=Game.new()
+	sim=Game.new(chapter)
+	field.set_chapter(chapter)
+	if chapter>1:
+		zoom=0.60 if sim.mission.raid else (0.68 if chapter!=2 else 0.76)
+		camera(Vector2(915 if chapter==2 else 1200,576))
 	group=0
 	mode=0
 	all_selected=false
@@ -145,6 +226,10 @@ func is_selected(u):
 	return u.team==0 and (all_selected or u.group==group) and mode!=(2 if u.hero else 1)
 
 func select(g,new_mode=0,unit=null):
+	if g>=sim.heroes.size() and chapter!=1:return
+	if g<sim.heroes.size() and sim.heroes[g].job=="away":
+		sim.tell("第 40 秒归队")
+		return
 	group=g
 	mode=new_mode
 	individual=unit
@@ -160,10 +245,10 @@ func start(send_all=false):
 		sim.started=true
 		sound.play("bell")
 		if send_all: sim.advance(true)
-		sim.tell("战斗开始   ·   先破一座箭塔，再攻主堡")
+		sim.tell(sim.mission.objective(sim))
 	elif send_all:
 		sim.advance()
-		sim.tell("全军进攻！")
+		sim.tell("全军回防！" if sim.mission.defense else "全军进攻！")
 	aiming=-1
 	menu=""
 
@@ -178,7 +263,7 @@ func pause_game():
 		cancel_gesture()
 
 func skill(k):
-	if group==3:
+	if group>=sim.heroes.size():
 		sim.tell("骑兵右键指定冲锋终点，直线加速后可穿阵")
 		return
 	if not sim.started or paused>0:
@@ -227,24 +312,33 @@ func stop_march(everyone):
 
 func action(key):
 	sound.play("click")
-	if key=="again" or key=="quick" or key=="skip":reset()
+	if key=="again":reset()
+	elif key=="skip":finish_lines(true)
+	elif key=="epilogue":show_part("close")
+	elif key=="chapters":
+		selected_chapter=1
+		while selected_chapter in cleared and selected_chapter<6:selected_chapter+=1
+		book_menu()
+	elif key.begins_with("chapter_"):selected_chapter=int(key[-1])
+	elif key in ["quick","deploy"]:
+		chapter=1 if key=="quick" else selected_chapter
+		reset()
+		skip_events=true
 	elif key=="stop":stop_march(false)
 	elif key=="stop_all":stop_march(true)
-	elif key=="story":
-		screen="story"
-		hud.buttons.clear()
-		dialogue=0
-		spoken=0
-		auto_read=false
+	elif key in ["story","read"]:
+		chapter=1 if key=="story" else selected_chapter
+		show_part("open")
 	elif key=="nextline":next_line()
 	elif key=="backline":
 		dialogue=maxi(0,dialogue-1)
 		spoken=0
 	elif key=="autoline":
 		auto_read=not auto_read
-		if auto_read:spoken=minf(spoken,Story.LINES[dialogue][1].length())
+		if auto_read:spoken=minf(spoken,lines[dialogue][1].length())
 	elif key=="guide":screen="guide"
 	elif key=="title":
+		chapter=1
 		reset()
 		screen="title"
 		title_index=0
@@ -275,11 +369,11 @@ func action(key):
 	elif key=="mode":
 		if individual!=null:
 			individual=null
-			mode=0 if group==3 else 2
-		else:mode=0 if group==3 and not all_selected else (mode+1)%3
+			mode=0 if group>=sim.heroes.size() else 2
+		else:mode=0 if group>=sim.heroes.size() and not all_selected else (mode+1)%3
 	elif key=="supply":
 		if not sim.started or paused>0:sim.tell("战斗进行时可召唤援军")
-		elif group==3:
+		elif group>=sim.heroes.size():
 			if not sim.reinforce(3,Game.CAV):sim.tell("骑兵增援需要 3 点，冷却 12 秒")
 		elif sim.reinforce_cd>0 or sim.points<2:sim.tell("增援需要 2 点，冷却 12 秒")
 		else:
@@ -302,7 +396,7 @@ func hotkey(k):
 		elif not sim.outcome:menu="help"
 		return
 	if sim.outcome:
-		if k==KEY_ENTER:reset()
+		if k==KEY_ENTER:action("epilogue" if sim.outcome==1 else "again")
 		return
 	if menu=="help":
 		if k in [KEY_H,KEY_SPACE,KEY_ENTER]:menu=""
@@ -466,19 +560,36 @@ func stroke_route():
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:cancel_gesture()
 
+const STEP=0.05
+
+# Keep combat deterministic while animating the time between ticks.
+func render_time():
+	return clampf(clock,0.0,STEP) if sim.started else 0.0
+
+func render_pos(u):
+	if not sim.started or sim.outcome or not u.has("previous"):return u.pos
+	return u.previous.lerp(u.pos,render_time()/STEP)
+
 func _process(delta):
 	var dt=minf(delta,0.1)
 	intro_clock+=dt
 	sound.update_music(dt,screen,screen=="battle" and sim.started,paused>0 or menu=="help",sim.outcome!=0)
 	if screen!="battle":
+		arcana.visible=false
+		ground_magic.visible=false
 		if screen=="story":
 			spoken+=dt*24.0
-			if auto_read and spoken>=Story.LINES[dialogue][1].length()+50:next_line()
+			if auto_read and spoken>=lines[dialogue][1].length()+50:next_line()
 		field.visible=false
 		queue_redraw()
 		hud.queue_redraw()
 		return
 	field.visible=true
+	field.update_clock(anim)
+	arcana.visible=true
+	arcana.queue_redraw()
+	ground_magic.visible=true
+	ground_magic.queue_redraw()
 	if not sim.outcome and menu!="help" and held_button==MOUSE_BUTTON_NONE:
 		var arrow=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 		if arrow.length()>0:
@@ -487,7 +598,7 @@ func _process(delta):
 		if following:
 			if not sim.group_units(group,0).is_empty():camera(view.lerp(leader_pos(),1-exp(-dt*8)))
 			else:following=false
-	if group==3 or not sim.alive(sim.heroes[group]):aiming=-1
+	if group>=sim.heroes.size() or not sim.alive(sim.heroes[group]):aiming=-1
 	sim.note_time-=dt
 	if marker!=null:
 		marker.t-=dt
@@ -498,15 +609,23 @@ func _process(delta):
 			if aiming>=0:
 				aiming_time+=dt
 				if aiming_time>10:aiming=-1
-				dt*=0.3
-			else:dt*=speed
+			dt*=speed
+
 			anim+=dt
 			if sim.started:
 				clock+=dt
-				while clock>=0.05:
-					clock-=0.05
-					sim.step(0.05)
+				while clock+0.0000001>=STEP:
+					clock=maxf(0.0,clock-STEP)
+					for actor in sim.units:
+						if not actor.building:actor.previous=actor.pos
+					sim.step(STEP)
+					if sim.mission.interlude:
+						sim.mission.interlude=false
+						if not skip_events and not sim.outcome:
+							show_part("return")
+							return
 				if sim.outcome:
+					if sim.outcome==1:record_victory()
 					menu=""
 					aiming=-1
 					cancel_gesture()
@@ -524,7 +643,7 @@ func dashed(a,b,c):
 	if a.distance_to(b)>2:draw_dashed_line(a,b,c,3,9,true,true)
 
 func cavalry_guide(cursor):
-	if group!=3 or all_selected or menu!="" or sim.outcome or mini_drag or panning or drag.size()>1:return
+	if chapter!=1 or group!=3 or all_selected or menu!="" or sim.outcome or mini_drag or panning or drag.size()>1:return
 	if pointer.y<76 or pointer.y>652 or MINI.has_point(pointer) or hud.at(pointer)!="":return
 	var riders=selected()
 	if riders.is_empty():return
@@ -554,7 +673,7 @@ func draw_unit(u):
 	if u.kind==Game.CAV:
 		Rider.paint(self,u,anim,is_selected(u))
 		return
-	var p=u.pos
+	var p=render_pos(u)
 	var team=["Blue","Red"][u.team]
 	var col=Color("6acbff") if not u.team else Color("ff8066")
 	var tint=Color(2.0,1.6,1.4) if u.flash>0 else Color.WHITE
@@ -566,23 +685,32 @@ func draw_unit(u):
 			return
 		var tower=u.kind==4
 		var scale_b=0.68 if tower else 0.76
-		field.sprite(self,"Buildings/"+team+" Buildings/"+Game.TYPES[u.kind],p-Vector2(0,45 if tower else 48),scale_b,0,0,false,tint)
+		var building=Game.TYPES[u.kind]
+		if u.job=="store":building="Archery" if u.pos.y<576 else "Barracks"
+		elif sim.mission.defense:building="Monastery" if chapter==2 else "Barracks"
+		field.sprite(self,"Buildings/"+team+" Buildings/"+building,p-Vector2(0,45 if tower else 48),scale_b,0,0,false,tint)
 		if u.hp<u.cap*0.55:
 			field.sprite(self,"Particle FX/Fire_03",p-Vector2(0,80),1.44,64,int(anim*10))
 		if tower:
 			hud.world_bar(self,p+Vector2(-38,29),76,u.hp/u.cap,col)
 		return
 	var hero=u.hero
-	var is_jeanne=Jeanne.is_jeanne(u)
 	var feet=p+Vector2(0,12 if hero else 9)
 	draw_set_transform(feet,0,Vector2(1,0.44))
 	draw_circle(Vector2.ZERO,30 if hero else 19,Color(0.1,0.15,0.12,0.28))
 	var chosen=is_selected(u)
 	if hero or chosen:
-		ring(Vector2.ZERO,32 if hero else 20,Color("ffe17d") if chosen else col)
+		var color=Color("ffe17d") if chosen else col
+		var radius=33 if hero else 20
+		draw_arc(Vector2.ZERO,radius,0,TAU,48,Color("261b24a9"),5,true)
+		ring(Vector2.ZERO,radius,color)
+		if hero and chosen:
+			for j in 4:
+				var a=anim*1.2+j*PI/2
+				draw_arc(Vector2.ZERO,39,a,a+1.01,13,Color("fff3b8"),3.0,true)
 	draw_set_transform(Vector2.ZERO)
-	if is_jeanne:
-		Jeanne.paint(self,u,anim,feet,tint)
+	if hero:
+		HeroSprites.paint(self,sim,u,anim,feet,tint,render_time())
 	else:
 		var role=Game.TYPES[u.kind]
 		var path="Units/"+team+" Units/"+role+"/"
@@ -592,18 +720,9 @@ func draw_unit(u):
 		var size=320 if u.kind==1 else 192
 		var frame=int(anim*10+u.id*3)
 		if u.swing>0:frame=int((0.401-u.swing)*[9,7,19,26][u.kind])
-		var s=0.78 if hero else 0.51
-		field.sprite(self,path,p-Vector2(0,11 if hero else 5),s,size,frame,u.face<0,tint)
-	if u.guard>0 or u.shield>0: ring(p,30,Color("86f3fb"))
+		field.sprite(self,path,p-Vector2(0,5),0.51,size,frame,u.face<0,tint)
 	if u.burn>0: field.sprite(self,"Particle FX/Fire_01",p-Vector2(0,22),0.8,64,int(anim*10))
-	if u.casting>0: ring(p,40-u.casting*20,Color("ffe380"))
-	if hero:
-		var y=57 if u.kind==1 else 48
-		if is_jeanne:y=76
-		var nm=Game.NAMES[u.group] if u.team==0 else "敌将"
-		hud.label_at(self,nm,p-Vector2(0,y+10),15,Color.WHITE,true)
-		hud.world_bar(self,p-Vector2(31,y+3),62,u.hp/u.cap,col)
-	elif u.hp<u.cap:
+	if not hero and u.hp<u.cap:
 		hud.world_bar(self,p-Vector2(15,32),30,u.hp/u.cap,col)
 
 func visible_routes():
@@ -636,7 +755,7 @@ func draw_leg(p,dest,lane,color,width,preview=false):
 func draw_routes():
 	var pins=[]
 	for u in visible_routes():
-		var p=u.pos
+		var p=render_pos(u)
 		var lane=u.lane
 		var tint=Game.ROUTE_COLORS[u.group]
 		var highlighted=is_selected(u)
@@ -672,25 +791,28 @@ func draw_stroke():
 		previous=point
 	draw_arc(previous,10/zoom,0,TAU,32,color,2/zoom,true)
 
-func _draw():
-	if screen!="battle":return
-	var cursor=world_at(pointer)
-	field.details(self,anim)
+func draw_camp():
 	var camp_color=Color("65ccff") if sim.owner==1 else (Color("ff7167") if sim.owner==-1 else Color("ffe5a3"))
-	draw_circle(Game.CAMP,118,Color(camp_color,0.15))
-	ring(Game.CAMP,118,camp_color)
+	draw_circle(Game.CAMP,118,Color(camp_color,0.11))
+	for j in 12:
+		var a=j*PI/6
+		draw_arc(Game.CAMP,118,a+0.025,a+0.5,12,Color(camp_color,0.86),2.1,true)
+		draw_circle(Game.CAMP+Vector2.from_angle(a)*118,2.7,camp_color)
 	field.sprite(self,"Buildings/"+("Blue" if sim.owner==1 else ("Red" if sim.owner==-1 else "Yellow"))+" Buildings/Barracks",Game.CAMP-Vector2(0,44),0.58)
 	hud.label_at(self,["补给营","我方补给营","敌方补给营"][sim.owner],Game.CAMP-Vector2(0,117),19,camp_color,true)
 	hud.world_bar(self,Game.CAMP+Vector2(-44,32),88,absf(sim.capture)/4,Color("65ccff") if sim.capture>0 else Color("ff7167"))
 	hud.label_at(self,"浅滩 · 减速",Vector2(1200,500),17,Color.WHITE,true)
+
+func _draw():
+	if screen!="battle":return
+	var cursor=world_at(pointer)
+	field.details(self,anim)
+	if chapter==1:draw_camp()
+	else:Objectives.ground(self)
 	draw_routes()
 	if drag.size()>1:draw_stroke()
-	for w in sim.warnings:
-		draw_circle(w.pos,94,Color(1,0,0,0.24))
-		ring(w.pos,94,Color("ff4438"))
-		ring(w.pos,94*(1-w.time/1.6),Color("ffebc9"))
 	for b in sim.towers[1]:
-		if b.hp>0 and (cursor.distance_to(b.pos-Vector2(0,45))<63 or drag.size()>2):
+		if b.hp>0 and b.job!="store" and (cursor.distance_to(b.pos-Vector2(0,45))<63 or drag.size()>2):
 			draw_circle(b.pos,215,Color(0.91,0.13,0.05,0.1))
 			ring(b.pos,215,Color(1,0.4,0.2,0.74))
 	var list=sim.units.duplicate()
@@ -701,27 +823,38 @@ func _draw():
 	for u in list:
 		if u.hp>0 and not u.building: draw_unit(u)
 	for s in sim.shots:
-		var p=s.from.lerp(s.victim.pos,s.t/s.life)
-		var dir=s.from.direction_to(s.victim.pos)
+		var role=sim.role(s.src.group) if s.src.hero and s.src.team==0 else -1
+		var elapsed=s.t+render_time()
+		# Wait for the extended hand or bow release.
+		# Only the visual flight changes. The simulation still controls impact.
+		var release=HeroSprites.SHOT_RELEASE if role in [2,4,HeroSprites.BERTRAND] else 0.0
+		if elapsed<release:continue
+		var target=render_pos(s.victim)
+		var origin=s.from
+		if release>0:
+			target.y-=14
+			origin.y-=11
+			origin=origin.move_toward(target,32)
+		var p=origin.lerp(target,minf(1,(elapsed-release)/(s.life-release)))
+		var dir=origin.direction_to(target)
+		if role in [2,4]:
+			var light=Color("6eead8") if role==2 else Color("cd8aff")
+			draw_line(p-dir*19,p,Color(light,0.6),5,true)
+			draw_circle(p,9,Color(light,0.28))
+			draw_circle(p,5,light)
+			draw_line(p-dir*13,p,Color.WHITE,2,true)
+			draw_circle(p,3,Color.WHITE)
+			continue
 		draw_line(p-dir*23,p,Color("492933"),4)
 		draw_line(p-dir*16,p,Color("ffde95"),2)
 		draw_circle(p,3,Color.WHITE)
 	for f in sim.fx:
-		var progress=1-f.t/f.life
-		if f.label!="":
-			hud.label_at(self,f.label,f.pos-Vector2(0,37+40*progress),19,Color("a4ff9e") if f.kind=="plus" else Color("fff3c5"),true)
-		elif f.kind in ["blast","dust","fire"]:
+		var progress=1-maxf(0,f.t-render_time())/f.life
+		if f.kind in ["blast","dust","fire"]:
 			var path="Particle FX/"+("Dust_01" if f.kind=="dust" else "Explosion_01")
 			field.sprite(self,path,f.pos,f.r/56.0,64 if f.kind=="dust" else 192,int(progress*8))
-		else:
-			var color={"heal":Color("86ffaf"),"shield":Color("ffdc82"),"quake":Color("ffb664"),"ice":Color("b9edff")}[f.kind]
-			ring(f.pos,f.r*(0.3+0.7*progress),Color(color,1-progress))
-			draw_circle(f.pos,f.r,Color(color,0.28*(1-progress)))
+		elif f.kind=="quake":
+			ring(f.pos,f.r*(0.3+0.7*progress),Color("ff8053",1-progress))
+			draw_circle(f.pos,f.r,Color("ff7a45",0.28*(1-progress)))
 	if marker!=null:
 		ring(marker.pos,14+20*marker.t,Color("ff5336") if marker.attack else Color("fff099"))
-	if aiming>=0:
-		var h=sim.heroes[group]
-		var c=Color("fff8b4") if cursor.distance_to(h.pos)<=340 else Color("ff644d")
-		ring(h.pos,340,Color(1,1,1,0.65))
-		draw_circle(cursor,Game.RADII[group][aiming],Color(c,0.26))
-		ring(cursor,Game.RADII[group][aiming],c)
